@@ -2185,7 +2185,16 @@ function applySharedState() {
   updateSliders();
   try { selectBg(state.bg); } catch (e) {}
   } catch (e) { /* UI-синхронизация не блокирует отрисовку */ }
-  syncFields();
+    try {
+    if (d.pt) state.pt = d.pt;
+    if (d.font) state.font = d.font;
+    if (d.place) state.place = d.place;
+    if (d.align) state.align = d.align;
+    if (d.effects) for (const k in d.effects) if (typeof d.effects[k] === 'boolean') state.effects[k] = d.effects[k];
+    if (d.coverT !== undefined) state.coverT = d.coverT;
+  } catch (e) {}
+
+ syncFields();
   try { L = buildLayout(true); } catch (e) {}
   try { drawLive(lastT || 0); } catch (e) {}
   if (typeof fontsReady === 'function') { fontsReady().catch(function () {}); }
