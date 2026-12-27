@@ -122,10 +122,15 @@
   .lslot.center{opacity:1;cursor:default;outline:2.5px solid #f7c948;outline-offset:2px;box-shadow:0 0 0 5px rgba(247,201,72,.28),0 8px 22px rgba(0,0,0,.5)}
   .lslot.center:hover{opacity:1}
   @media (max-width:560px){.lslot{flex-basis:92px;width:92px;height:62px;border-radius:8px}}
+  .actions .dlwrap { display: flex; flex-direction: column; gap: 4px; flex: 1 1 220px; }
+  .actions .dlcap { font-size: 13px; color: #aeb6c8; }
+  .actions .dlrow { display: flex; gap: 6px; }
+  .actions .dlrow button { flex: 1 1 0; min-width: 0; padding: 12px 6px; border-radius: 10px; font-size: 15px; }
 </style>
 </head>
 <body>
 <h1>Новогодняя открытка</h1>
+<div class="sub">Впишите имя — открытка сама подберёт слова и картинку.<br>Клик по открытке запустит залп в этом месте (салют) или огонь (бенгальские огни).</div>
 
 <div class="layout">
 <div class="rightcol">
@@ -191,9 +196,7 @@
   <div class="actions">
     <button type="button" class="b-main" id="gen">Составить поздравление</button>
     <button type="button" class="b-jpg" id="verse">В стихах</button>
-    <button type="button" class="b-jpg" id="jpg">Скачать JPG</button>
-    <button type="button" class="b-gif" id="gif">Скачать GIF</button>
-    <button type="button" class="b-jpg" id="cardSite">Скачать открытку</button><button type="button" class="b-jpg" id="shareTg">Поделиться в Telegram</button>
+    <div class="dlwrap"><div class="dlcap">Скачать</div><div class="dlrow"><button type="button" class="b-jpg" id="jpg">JPEG</button><button type="button" class="b-gif" id="gif">GIF</button><button type="button" class="b-jpg" id="cardSite">HTML</button></div></div><button type="button" class="b-jpg" id="shareTg">Поделиться в Telegram</button>
   </div>
   <div class="status" id="status"></div>
 </div>
@@ -290,13 +293,11 @@ function pickDeck(key, arr) {
   return decks[key].pop();
 }
 function corpus() { return state.mode === 'verse' ? VERSES : WISHES; }
-function buildLayout(keep) {
+function buildLayout() {
   const name = state.name.trim() || 'Друг';
-  if (!keep) {
-    state.hi = pickDeck('h', HEADERS); state.fi = pickDeck('f', FINALS);
-    if (state.mode === 'verse') state.vi = pickDeck('v', VERSES);
-    else state.wi = pickDeck('w', WISHES);
-  }
+  state.hi = pickDeck('h', HEADERS); state.fi = pickDeck('f', FINALS);
+  if (state.mode === 'verse') state.vi = pickDeck('v', VERSES);
+  else state.wi = pickDeck('w', WISHES);
   const L = {
     header: HEADERS[state.hi].split('{n}').join(name),
     wish: corpus()[state.mode === 'verse' ? state.vi : state.wi].split('{n}').join(name),
@@ -1225,11 +1226,9 @@ async function fontsReady() {
   try {
     if (document.fonts) {
       await Promise.all(FONT_LOADS.map(function (f) { return document.fonts.load('20px ' + f).catch(function () {}); }));
-      await document.fonts.ready;
-      COVER_CACHE.clear();
+      await document.fonts.load('italic 20px "PT Sans"').catch(function () {}); await document.fonts.ready;
+      COVER_CACHE.clear(); scrimMask.key = ''; scrimMask.c = null;
       PAGE_CACHE.c = null;
-      scrimMask.key = ''; scrimMask.c = null;
-      try { L = buildLayout(true); } catch (e) {}
       try { drawLive(lastT || 0); } catch (e) {}
     }
   } catch (e) { /* офлайн — работает запасной шрифт */ }
@@ -1572,6 +1571,7 @@ function syncFields() {
   L.from = state.from.trim();
   if ((state.genMode === 'manual' || state.genMode === 'ai') && state.custom.trim()) L.wish = state.custom.trim();
   else L.wish = corpus()[state.mode === 'verse' ? state.vi : state.wi].split('{n}').join(name);
+  L.fin = FINALS[state.fi] || L.fin;
 }
 nameInput.addEventListener('input', function () { state.name = nameInput.value; syncFields(); });
 fromInput.addEventListener('input', function () { state.from = fromInput.value; syncFields(); });
@@ -1586,7 +1586,7 @@ function deckGenerate() {
 document.getElementById('gen').addEventListener('click', function () {
   if (state.genMode === 'deck') deckGenerate();
   else if (state.genMode === 'ai') aiGenerate();
-  else statusEl.textContent = 'Ручной режим: текст берётся из поля «Свой текст»';
+  else statusEl.textContent = '';
 });
 
 nameInput.addEventListener('keydown', function (e) { if (e.key === 'Enter') L = buildLayout(); });
@@ -1879,11 +1879,11 @@ btnGif.addEventListener('click', async function () {
       btnGif.textContent = 'Кадр ' + f + ' из ' + CYCLE + '\u2026';
       statusEl.textContent = 'Собираю анимированный GIF\u2026';
     });
-    btnGif.textContent = 'Скачать GIF';
+    btnGif.textContent = 'GIF';
     saveBlob(new Blob([gif], { type: 'image/gif' }), fileBase() + '.gif');
     statusEl.textContent = 'Готово: анимированный GIF с поздравлением.';
   } catch (err) {
-    btnGif.textContent = 'Скачать GIF';
+    btnGif.textContent = 'GIF';
     statusEl.textContent = 'Не получилось собрать GIF: ' + (err && err.message ? err.message : err);
   }
   btnGif.disabled = false;
@@ -1914,7 +1914,7 @@ function enableTilt() {
   setTimeout(function () {
     if (!got) {
       PLX.on = false; detachTilt(); setTiltUI(false);
-      statusEl.textContent = 'Датчик наклона не найден — параллакс работает от движения мыши.';
+      statusEl.textContent = '';
     }
   }, 1200);
 }
@@ -1928,14 +1928,14 @@ tiltBtn.addEventListener('click', function () {
   if (D && typeof D.requestPermission === 'function') {
     D.requestPermission().then(function (r) {
       if (r === 'granted') enableTilt();
-      else statusEl.textContent = 'Доступ к датчику не выдан — параллакс работает от движения мыши.';
+      else statusEl.textContent = '';
     }).catch(function () {
-      statusEl.textContent = 'Датчик наклона недоступен — параллакс работает от движения мыши.';
+      statusEl.textContent = '';
     });
   } else if (D) {
     enableTilt();
   } else {
-    statusEl.textContent = 'Датчик наклона недоступен — параллакс работает от движения мыши.';
+    statusEl.textContent = '';
     PLX.on = false; setTiltUI(false);
   }
 });
@@ -1954,7 +1954,7 @@ const AI_API_URL = 'https://ai.api.cloud.yandex.net/v1/chat/completions'; // п�
 let lastAiText = '';
 function aiGenerate() {
   const key = AI_API_KEY.trim();
-  if (!key) { statusEl.textContent = 'Ключ не задан — впишите его в AI_API_KEY в начале скрипта'; return; }
+  if (!key) { deckGenerate(); return; }
   const nm = state.name.trim() || 'Друг';
   const frm = state.from.trim();
   const verse = state.mode === 'verse';
@@ -1994,11 +1994,11 @@ function setMode(m) {
   customWrap.style.display = (m === 'manual') ? '' : 'none';
   if (m === 'manual') {
     if (lastAiText && !customEl.value.trim()) { customEl.value = lastAiText; state.custom = lastAiText; }
-    statusEl.textContent = 'Ручной режим: текст берётся из поля «Свой текст»';
+    statusEl.textContent = '';
   } else if (m === 'deck') {
-    statusEl.textContent = 'Из набора: нажмите «Составить», чтобы собрать поздравление из заготовок';
+    statusEl.textContent = '';
   } else if (m === 'ai' && !AI_API_KEY.trim()) {
-    statusEl.textContent = 'Нейросеть: ключ не задан (AI_API_KEY в начале скрипта) — при нажатии «Составить» будет локальный вариант; свой текст можно ввести в режиме «Вручную»';
+    statusEl.textContent = '';
   } else statusEl.textContent = '';
 }
 for (const k in modeBtns) modeBtns[k].addEventListener('click', function () { setMode(k); });
@@ -2109,7 +2109,7 @@ function b64d(str) {
 }
 const SHARE_KEYS = ['name', 'from', 'custom', 'bg', 'hi', 'wi', 'fi', 'vi', 'pt', 'font', 'place', 'align', 'diag', 'mode', 'genMode',
   'snowN', 'snowV', 'snowA', 'fwN', 'spkN', 'spkS', 'garN', 'garV', 'garCount', 'garShape', 'garCol', 'garSide',
-  'cover', 'coverBg', 'cs', 'coverT', 'cst', 'oFx', 'cfont'];
+  'cover', 'coverBg', 'cs', 'cst', 'oFx', 'cfont'];
 function applySharedState() {
   if (document.getElementById('exBar')) return;
   const m = location.hash.match(/#(?:s|v)=([A-Za-z0-9\-_]+)/) || location.search.match(/[?&](?:s|v)=([A-Za-z0-9\-_]+)/);
@@ -2156,20 +2156,20 @@ function applySharedState() {
     if (mb && !mb.hidden && !mb.classList.contains('active')) mb.click();
   }
   if (state.cover) {
-    coverToggle.textContent = 'Выключить обложку';
     coverToggle.classList.add('active');
+    coverToggle.textContent = 'Выключить обложку';
     coverBgGrp.style.display = '';
-    const jpgBtn0 = document.getElementById('jpg');
-    if (jpgBtn0) { jpgBtn0.style.display = 'none'; jpgBtn0.disabled = true; }
-    const csGrp0 = document.getElementById('covStyleGrp'), ofGrp0 = document.getElementById('oFxGrp'), cfGrp0 = document.getElementById('covFontGrp');
-    if (csGrp0) csGrp0.style.display = '';
-    if (ofGrp0) ofGrp0.style.display = '';
-    if (cfGrp0) cfGrp0.style.display = '';
-    try { buildCoverBg(); } catch (e) {}
+    const csG = document.getElementById('covStyleGrp'), ofG = document.getElementById('oFxGrp'), cfG = document.getElementById('covFontGrp');
+    if (csG) csG.style.display = '';
+    if (ofG) ofG.style.display = '';
+    if (cfG) cfG.style.display = '';
+    const jpgB = document.getElementById('jpg');
+    if (jpgB) { jpgB.style.display = 'none'; jpgB.disabled = true; }
+    if (coverLoop) coverLoop.set(state.coverBg);
+    buildCoverBg();
     buildCoverStyle();
     buildCoverFont();
     buildOpenFx();
-    if (coverLoop) coverLoop.set(state.coverBg);
   }
   const setSl = function (id, key, fix) {
     const el = document.getElementById('sl-' + id);
@@ -2184,9 +2184,6 @@ function applySharedState() {
   updateSliders();
   try { selectBg(state.bg); } catch (e) {}
   syncFields();
-  try { L = buildLayout(true); } catch (e) {}
-  try { drawLive(lastT || 0); } catch (e) {}
-  if (typeof fontsReady === 'function') { fontsReady().catch(function () {}); }
   statusEl.textContent = 'Открытка из ссылки загружена — можно поправить и скачать';
 }
 const sbTg = document.getElementById('shareTg');
