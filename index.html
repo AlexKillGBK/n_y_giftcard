@@ -7,7 +7,7 @@
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bad+Script&family=Caveat&family=Marck+Script&family=Neucha&family=PT+Sans:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bad+Script&family=Caveat&family=Marck+Script&family=Neucha&family=PT+Sans:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
 <style>
   * { box-sizing: border-box; }
   body { margin: 0; min-height: 100vh; background: radial-gradient(1200px 700px at 50% -10%, #232a3f, #0d1120 70%); color: #f5f2ea; font-family: Georgia, "Times New Roman", serif; display: flex; flex-direction: column; align-items: center; padding: 16px 12px 40px; }
@@ -293,13 +293,11 @@ function pickDeck(key, arr) {
   return decks[key].pop();
 }
 function corpus() { return state.mode === 'verse' ? VERSES : WISHES; }
-function buildLayout(keep) {
+function buildLayout() {
   const name = state.name.trim() || 'Друг';
-  if (!keep || state.hi == null || state.fi == null || (state.mode === 'verse' ? state.vi == null : state.wi == null)) {
-    state.hi = pickDeck('h', HEADERS); state.fi = pickDeck('f', FINALS);
-    if (state.mode === 'verse') state.vi = pickDeck('v', VERSES);
-    else state.wi = pickDeck('w', WISHES);
-  }
+  state.hi = pickDeck('h', HEADERS); state.fi = pickDeck('f', FINALS);
+  if (state.mode === 'verse') state.vi = pickDeck('v', VERSES);
+  else state.wi = pickDeck('w', WISHES);
   const L = {
     header: HEADERS[state.hi].split('{n}').join(name),
     wish: corpus()[state.mode === 'verse' ? state.vi : state.wi].split('{n}').join(name),
@@ -1228,12 +1226,9 @@ async function fontsReady() {
   try {
     if (document.fonts) {
       await Promise.all(FONT_LOADS.map(function (f) { return document.fonts.load('20px ' + f).catch(function () {}); }));
-      await document.fonts.ready;
-      await document.fonts.load('bold 20px "PT Sans"').catch(function () {});
-      COVER_CACHE.clear();
+      await document.fonts.load('italic 20px "PT Sans"').catch(function () {}); await document.fonts.ready;
+      COVER_CACHE.clear(); scrimMask.key = ''; scrimMask.c = null;
       PAGE_CACHE.c = null;
-      scrimMask.key = ''; scrimMask.c = null;
-      try { L = buildLayout(true); } catch (e) {}
       try { drawLive(lastT || 0); } catch (e) {}
     }
   } catch (e) { /* офлайн — работает запасной шрифт */ }
@@ -1576,6 +1571,7 @@ function syncFields() {
   L.from = state.from.trim();
   if ((state.genMode === 'manual' || state.genMode === 'ai') && state.custom.trim()) L.wish = state.custom.trim();
   else L.wish = corpus()[state.mode === 'verse' ? state.vi : state.wi].split('{n}').join(name);
+  L.fin = FINALS[state.fi] || L.fin;
 }
 nameInput.addEventListener('input', function () { state.name = nameInput.value; syncFields(); });
 fromInput.addEventListener('input', function () { state.from = fromInput.value; syncFields(); });
@@ -2160,8 +2156,17 @@ function applySharedState() {
     if (mb && !mb.hidden && !mb.classList.contains('active')) mb.click();
   }
   if (state.cover) {
-    if (!coverToggle.classList.contains('active')) coverToggle.click();
+    coverToggle.classList.add('active');
+    coverToggle.textContent = 'Выключить обложку';
+    coverBgGrp.style.display = '';
+    const csG = document.getElementById('covStyleGrp'), ofG = document.getElementById('oFxGrp'), cfG = document.getElementById('covFontGrp');
+    if (csG) csG.style.display = '';
+    if (ofG) ofG.style.display = '';
+    if (cfG) cfG.style.display = '';
+    const jpgB = document.getElementById('jpg');
+    if (jpgB) { jpgB.style.display = 'none'; jpgB.disabled = true; }
     if (coverLoop) coverLoop.set(state.coverBg);
+    buildCoverBg();
     buildCoverStyle();
     buildCoverFont();
     buildOpenFx();
@@ -2179,7 +2184,6 @@ function applySharedState() {
   updateSliders();
   try { selectBg(state.bg); } catch (e) {}
   syncFields();
-  try { fontsReady(); } catch (e) {}
   statusEl.textContent = 'Открытка из ссылки загружена — можно поправить и скачать';
 }
 const sbTg = document.getElementById('shareTg');
