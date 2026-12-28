@@ -15,14 +15,19 @@
   .sub { color: #9aa3b8; font-size: 14px; margin-bottom: 14px; text-align: center; }
   .card { position: relative; z-index: 1; width: min(680px, 100%); border-radius: 14px; box-shadow: 0 18px 50px rgba(0, 0, 0, .55); background: #000; }
   .card.coveron { background: transparent; box-shadow: 0 18px 50px rgba(0, 0, 0, .3); }
-  #dimlayer { position: absolute; inset: -38px; border-radius: 48px; background: radial-gradient(closest-side, rgba(4, 6, 12, 0) 42%, rgba(4, 6, 12, .62) 72%, rgba(4, 6, 12, 0) 100%); opacity: 0; pointer-events: none; transition: opacity .35s ease; z-index: -1; }
+  #dimlayer { position: absolute; inset: -4px; border-radius: 18px; background: transparent; box-shadow: 0 0 24px 16px rgba(4, 6, 12, .32), 0 0 54px 40px rgba(4, 6, 12, .2), 0 0 90px 66px rgba(4, 6, 12, .12); opacity: 0; pointer-events: none; transition: opacity .35s ease; z-index: -1; }
   #dimlayer.on { opacity: 1; }
   canvas { display: block; width: 100%; height: auto; border-radius: 14px; }
   .panel { width: min(680px, 100%); background: rgba(28, 33, 48, .92); border: 1px solid rgba(255, 255, 255, .08); border-radius: 14px; padding: 14px; margin-top: 14px; display: flex; flex-direction: column; gap: 12px; }
   .row { display: flex; gap: 10px; }
   .row > * { flex: 1; }
   .opts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
-    .optgrp { display: flex; flex-direction: column; gap: 5px; }
+    .spoiler { border: 1px solid rgba(255, 255, 255, .1); border-radius: 12px; background: rgba(18, 23, 42, .45); grid-column: 1 / -1; }
+  .sphead { display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 11px 12px; background: none; border: none; color: #e8ecf6; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+  .sphead .chev { color: #aeb6c8; transition: transform .3s ease; }
+  .spoiler.open .chev { transform: rotate(180deg); }
+  .spbody { max-height: 0; overflow: hidden; transition: max-height .35s ease; display: flex; flex-direction: column; gap: 10px; }
+  .optgrp { display: flex; flex-direction: column; gap: 5px; }
     .optname { font-size: 13px; color: #aeb6c8; }
     .optbtns { display: flex; gap: 6px; }
     .optbtns button { flex: 1; padding: 9px 4px; font-size: 13px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-family: inherit; background: #12172a; color: #aeb6c8; border: 1px solid rgba(255, 255, 255, .14); border-radius: 9px; cursor: pointer; }
@@ -107,7 +112,7 @@
   @media (min-width: 1080px) {
     .layout { display: grid; grid-template-columns: minmax(360px, 460px) minmax(560px, 1fr); gap: 28px; align-items: start; }
     .panel { order: -1; width: 100%; margin-top: 0; }
-    .rightcol { order: 1; position: sticky; top: 12px; }
+    .rightcol { order: 1; position: sticky; top: calc(max(env(safe-area-inset-top, 0px), var(--tg-content-safe-area-inset-top, 0px)) + 64px); }
     .card { width: 100%; }
     .opts { grid-template-columns: 1fr; gap: 10px; }
     .ptrow { max-width: 100%; }
@@ -132,7 +137,7 @@
   .actions .dlrow { display: flex; gap: 6px; }
   .actions .dlrow button { flex: 1 1 0; min-width: 0; padding: 12px 6px; border-radius: 10px; font-size: 15px; }
   @media (max-width: 1079px) {
-    .rightcol { position: sticky; top: 0; z-index: 30; padding-top: 4px; }
+    .rightcol { position: sticky; top: calc(max(env(safe-area-inset-top, 0px), var(--tg-content-safe-area-inset-top, 0px)) + 64px); z-index: 30; padding-top: 4px; }
     .rightcol.glued .card { width: 100%; }
     .rightcol.glued .strip-host { display: none; }
   }
@@ -172,6 +177,7 @@
     <button type="button" id="md-manual">Вручную</button>
   </div>
   <div class="opts">
+    <div class="spoiler"><button type="button" class="sphead"><span>Текст и шрифт</span><span class="chev">&#9662;</span></button><div class="spbody">
     <div class="optgrp"><div class="optname">Размер шрифта:</div><div class="optbtns ptrow">
       <button type="button" id="pt-dn" class="icn" aria-label="Уменьшить размер"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span id="pt-val">18 pt</span><button type="button" id="pt-up" class="icn" aria-label="Увеличить размер"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     </div></div>
@@ -185,7 +191,8 @@
       <button type="button" id="aln-left" class="icn active" title="По левому краю" aria-label="По левому краю"><svg viewBox="0 0 24 18" aria-hidden="true"><rect x="2" y="3" width="13" height="2.6" rx="1.3" fill="currentColor"/><rect x="2" y="7.7" width="20" height="2.6" rx="1.3" fill="currentColor"/><rect x="2" y="12.4" width="9.5" height="2.6" rx="1.3" fill="currentColor"/></svg></button><button type="button" id="aln-center" class="icn" title="По центру" aria-label="По центру"><svg viewBox="0 0 24 18" aria-hidden="true"><rect x="5.5" y="3" width="13" height="2.6" rx="1.3" fill="currentColor"/><rect x="2" y="7.7" width="20" height="2.6" rx="1.3" fill="currentColor"/><rect x="7.25" y="12.4" width="9.5" height="2.6" rx="1.3" fill="currentColor"/></svg></button><button type="button" id="aln-right" class="icn" title="По правому краю" aria-label="По правому краю"><svg viewBox="0 0 24 18" aria-hidden="true"><rect x="9" y="3" width="13" height="2.6" rx="1.3" fill="currentColor"/><rect x="2" y="7.7" width="20" height="2.6" rx="1.3" fill="currentColor"/><rect x="12.5" y="12.4" width="9.5" height="2.6" rx="1.3" fill="currentColor"/></svg></button>
     </div></div>
   </div>
-  <div class="optgrp"><div class="optname">Эффекты</div><div class="fxline">
+  </div></div>
+    <div class="spoiler"><button type="button" class="sphead"><span>Эффекты и ползунки</span><span class="chev">&#9662;</span></button><div class="spbody"><div class="optgrp"><div class="optname">Эффекты</div><div class="fxline">
   <div class="effects" id="effects">
     <button type="button" data-e="snow" class="active">Снег</button>
     <button type="button" data-e="fireworks">Салют</button>
@@ -219,11 +226,13 @@
     <label class="sld" id="sld-garV"><span>Скорость мерцания</span><input type="range" id="sl-garV" min="0.2" max="3" step="0.1" value="1"><b id="sl-garV-v">1</b></label>
     </div>
   </div>
-  <div class="garopts" id="coveropts">
+  </div></div>
+    <div class="spoiler"><button type="button" class="sphead"><span>Обложка-раскладушка</span><span class="chev">&#9662;</span></button><div class="spbody"><div class="garopts" id="coveropts">
     <div class="optgrp"><div class="optname">Обложка-раскладушка</div><div class="optbtns"><button type="button" id="coverToggle">Включить обложку</button></div></div>
     <div class="optgrp" id="coverBgGrp" style="display:none"><div class="optname">Фон обложки</div><div class="optbtns covrow" id="coverBg"></div></div><div class="optgrp" id="covStyleGrp" style="display:none"><div class="optname">Стиль обложки</div><div class="optbtns covrow flat" id="coverStyle"></div></div><div class="optgrp" id="covFontGrp" style="display:none"><div class="optname">Шрифт обложки</div><div class="optbtns covrow flat" id="coverFont"></div></div><div class="optgrp" id="oFxGrp" style="display:none"><div class="optname">Эффект открытия</div><div class="optbtns covrow flat" id="openFx"></div></div>
   </div>
-  <div class="bgstrip" id="bgstrip"></div>
+</div></div>
+    <div class="bgstrip" id="bgstrip"></div>
   <input type="file" id="bgfile" accept="image/*" style="display:none">
   <div class="actions">
     <button type="button" class="b-main" id="gen">Составить поздравление</button>
@@ -2292,11 +2301,16 @@ function applySharedState() {
     if (mb && !mb.hidden && !mb.classList.contains('active')) mb.click();
   }
   if (state.cover) {
-    if (!coverToggle.classList.contains('active')) coverToggle.click();
-    if (coverLoop) coverLoop.set(state.coverBg);
-    buildCoverStyle();
-    buildCoverFont();
-    buildOpenFx();
+    coverToggle.textContent = 'Выключить обложку';
+    coverToggle.classList.add('active');
+    coverBgGrp.style.display = '';
+    const jpgBtn = document.getElementById('jpg');
+    if (jpgBtn) { jpgBtn.style.display = 'none'; jpgBtn.disabled = true; }
+    const csGrp = document.getElementById('covStyleGrp'), ofGrp = document.getElementById('oFxGrp'), cfGrp = document.getElementById('covFontGrp');
+    if (csGrp) csGrp.style.display = '';
+    if (ofGrp) ofGrp.style.display = '';
+    if (cfGrp) cfGrp.style.display = '';
+    buildCoverBg(); buildCoverStyle(); buildCoverFont(); buildOpenFx();
   }
   const setSl = function (id, key, fix) {
     const el = document.getElementById('sl-' + id);
@@ -2399,6 +2413,24 @@ if (sbTg) sbTg.addEventListener('click', function () {
   ['jpg', 'gif', 'cardSite'].forEach(function (id) {
     const b = document.getElementById(id);
     if (b) b.addEventListener('click', function () { m.hidden = true; });
+  });
+})();
+(function spoilers() {
+  document.addEventListener('click', function (e) {
+    const h = e.target.closest && e.target.closest('.sphead');
+    if (!h) return;
+    const sp = h.parentElement, b = sp.querySelector('.spbody');
+    if (!b) return;
+    if (sp.classList.contains('open')) {
+      b.style.maxHeight = b.scrollHeight + 'px';
+      void b.offsetHeight;
+      sp.classList.remove('open');
+      b.style.maxHeight = '0px';
+    } else {
+      sp.classList.add('open');
+      b.style.maxHeight = b.scrollHeight + 'px';
+      setTimeout(function () { if (sp.classList.contains('open')) b.style.maxHeight = 'none'; }, 380);
+    }
   });
 })();
 (function stickyPreview() {
