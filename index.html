@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Новогодняя открытка</title>
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script type="text/javascript" src="https://me.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=jVZKvQivioMyalrKuIOgqZ0sMHUyBO6VHz9rGkGUVx6XTB7WbtzTyAtv9cPaXRkqr1KGsOAlv4i8Bz7n0RC1F-MVsq7M8ixuMTIRkqq33KE" charset="UTF-8"></script><script src="https://telegram.org/js/telegram-web-app.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bad+Script&family=Caveat&family=Marck+Script&family=Neucha&family=PT+Sans:wght@400;700&display=swap" rel="stylesheet">
@@ -2384,22 +2384,18 @@ if (sbTg) sbTg.addEventListener('click', function () {
   if (stg) stg.addEventListener('click', function () {
     const ls = buildShareLinks(); if (!ls) return;
     const tg = window.Telegram && window.Telegram.WebApp;
-    let sent = false;
-    if (tg && typeof tg.sendData === 'function') {
+    // sendData работает ТОЛЬКО при запуске открытки из кнопки клавиатуры в чате с ботом:
+    // при таком запуске initData пуст и initDataUnsafe.user отсутствует
+    const kbLaunch = !!(tg && tg.initDataUnsafe && !tg.initDataUnsafe.user);
+    if (kbLaunch && typeof tg.sendData === 'function') {
       try {
         tg.sendData(JSON.stringify({ type: 'share', to: (state.name || '').trim(), url: ls.url }));
-        sent = true;
-      } catch (e) { sent = false; }
+        cls();
+        return; // при успехе Telegram сам закрывает мини-апп
+      } catch (e) { /* падаем в окно пересылки */ }
     }
-    if (sent) {
-      // если приложение всё ещё открыто через 2.5 с — sendData не сработал, открываем окно пересылки
-      setTimeout(function () {
-        if (tg && tg.openTelegramLink) tg.openTelegramLink(ls.tg); else window.open(ls.tg, '_blank');
-      }, 2500);
-    } else {
-      if (tg && tg.openTelegramLink) tg.openTelegramLink(ls.tg); else window.open(ls.tg, '_blank');
-      if (typeof statusEl !== 'undefined' && statusEl) statusEl.textContent = 'Отправка через бота тут недоступна — открыл окно пересылки. Откройте открытку через кнопку меню — тогда бот пришлёт сообщение с кликабельной ссылкой';
-    }
+    if (tg && tg.openTelegramLink) tg.openTelegramLink(ls.tg); else window.open(ls.tg, '_blank');
+    if (typeof statusEl !== 'undefined' && statusEl) statusEl.textContent = 'Красивая отправка через бота работает, если открыть открытку по кнопке «Открытка здесь 👇» в чате с ботом — Telegram разрешает sendData только оттуда';
     cls();
   });
   const swa = document.getElementById('sWa');
