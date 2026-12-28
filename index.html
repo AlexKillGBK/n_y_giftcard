@@ -91,6 +91,10 @@
     .layout { max-width: 1180px; width: 100%; margin: 0 auto; }
   .rightcol { width: 100%; min-width: 0; }
   .strip-host:empty { display: none; }
+    @media (max-width: 1079px) {
+      .rightcol { position: sticky; top: 0; z-index: 30; }
+    }
+
 @media (min-width: 720px) {
     .card, .panel { width: min(760px, 100%); }
     .panel { padding: 20px; gap: 14px; }
@@ -128,12 +132,7 @@
   .lslot.center{opacity:1;cursor:default;outline:2.5px solid #f7c948;outline-offset:2px;box-shadow:0 0 0 5px rgba(247,201,72,.28),0 8px 22px rgba(0,0,0,.5)}
   .lslot.center:hover{opacity:1}
   @media (max-width:560px){.lslot{flex-basis:92px;width:92px;height:62px;border-radius:8px}}
-    @media (max-width: 1079px) {
-      .rightcol { position: sticky; top: 0; z-index: 30; }
-      .rightcol.glued .card { width: min(320px, 62%); }
-      .rightcol.glued .strip-host { display: none; }
-    }
-  </style>
+</style>
 </head>
 <body>
 <h1>Новогодняя открытка</h1>
@@ -2393,6 +2392,7 @@ applySharedState();
     else if (on && y < 150) { on = false; rc.classList.remove('glued'); }
   }, { passive: true });
 })();
+
 (function initViewMode() {
   const isView = /[?&]v=/.test(location.search) || /#v=/.test(location.hash) || !!tgStartParamV();
   if (!isView) return;
