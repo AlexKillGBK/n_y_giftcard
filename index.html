@@ -2587,5 +2587,37 @@ document.getElementById('cardSite').addEventListener('click', function () {
     statusEl.textContent = 'Не удалось собрать открытку: ' + ((e && e.message) || e);
   }
 });
-</script></body>
+</script>
+<script>
+(function () {
+  // Ищем ближайший видимый оверлей (модальное окно) от элемента клика
+  function findOverlay(el) {
+    var n = el;
+    while (n && n !== document.body) {
+      var st = getComputedStyle(n);
+      if (st.position === 'fixed') return n;
+      n = n.parentElement;
+    }
+    return null;
+  }
+  function hide(m) {
+    if (!m) return;
+    m.hidden = true;           // если окно прячется атрибутом hidden
+    m.style.display = 'none';  // если показано инлайн-стилем — это и был баг
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('button') : null;
+    if (b && (b.textContent || '').trim() === 'Отлично') {
+      hide(findOverlay(b));
+      return;
+    }
+    // тап мимо окна (по затемнению) — закрываем, как и задумано
+    if (!b && e.target === findOverlay(e.target) && (e.target.textContent || '').indexOf('Готово') !== -1) {
+      hide(e.target);
+    }
+  }, true);
+})();
+</script>
+
+</body>
 </html>
