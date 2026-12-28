@@ -2138,7 +2138,7 @@ function packCompactState() {
       ['sparks', 'stars', 'confetti', 'glow'].indexOf(state.oFx),
       FONTS.indexOf(state.cfont)
     ];
-    if (F.some(function (v) { return v < 0 || v > 35; })) return null;
+    if (F.some(function (v, i) { return (i >= 1 && i <= 4) ? (v < -1 || v > 35) : (v < 0 || v > 35); })) return null
     let out = 'k' + F.map(b36).join('');
     const SL = [['snowN', 130, 20, 10], ['snowV', 1, 0.2, 0.1], ['fwN', 14, 2, 1], ['spkN', 4, 1, 1], ['spkS', 1, 0.5, 0.1], ['snowA', 0, -100, 10], ['garC', 3, 1, 1], ['garN', 10, 4, 1], ['garV', 1, 0.2, 0.1]];
     const sv = SL.map(function (p) { return Math.round((state[p[0]] - p[2]) / p[3]); });
