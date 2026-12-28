@@ -14,6 +14,7 @@
   h1 { font-size: clamp(20px, 4vw, 30px); margin: 4px 0 2px; color: #f7c948; font-weight: normal; letter-spacing: .5px; }
   .sub { color: #9aa3b8; font-size: 14px; margin-bottom: 14px; text-align: center; }
   .card { position: relative; width: min(680px, 100%); border-radius: 14px; overflow: hidden; box-shadow: 0 18px 50px rgba(0, 0, 0, .55); background: #000; }
+  .card.coveron { background: transparent; box-shadow: none; }
   canvas { display: block; width: 100%; height: auto; }
   .panel { width: min(680px, 100%); background: rgba(28, 33, 48, .92); border: 1px solid rgba(255, 255, 255, .08); border-radius: 14px; padding: 14px; margin-top: 14px; display: flex; flex-direction: column; gap: 12px; }
   .row { display: flex; gap: 10px; }
@@ -705,7 +706,7 @@ function drawCoverView(ctx, o, W, H, bgImg, L, t, rects) {
   const cam = coverCam(ct);
   const tg = ctx.createLinearGradient(0, 0, 0, H);
   tg.addColorStop(0, '#171110'); tg.addColorStop(0.5, '#241a14'); tg.addColorStop(1, '#110d0b');
-  ctx.fillStyle = tg; ctx.fillRect(0, 0, W, H);
+  const liveCv = !EXPORT_MODE && ctx.canvas && ctx.canvas.id === 'card';
   ctx.save();
   ctx.translate(cam.dx, cam.dy);
   const ang = Math.PI * e, ca = Math.cos(ang);
@@ -713,6 +714,8 @@ function drawCoverView(ctx, o, W, H, bgImg, L, t, rects) {
   const px0 = port ? 0 : (ca < 0 ? pw - fw : pw);
   const py0 = port ? (ca < 0 ? ph - fw : ph) : 0;
   const vw = port ? W : W - px0, vh = port ? H - py0 : ph;
+  if (liveCv) { ctx.clearRect(-cam.dx, -cam.dy, W, H); ctx.fillStyle = tg; rrPath(ctx, px0, py0, vw, vh, 16); ctx.fill(); }
+  else { ctx.fillStyle = tg; ctx.fillRect(0, 0, W, H); }
   ctx.fillStyle = 'rgba(0,0,0,0.42)';
   rrPath(ctx, px0 + 8, py0 + 8, vw - 8, vh - 8, 16); ctx.fill();
   const pg = scenePage(bgImg, L, t, rects, o);
@@ -751,7 +754,7 @@ function drawCoverView(ctx, o, W, H, bgImg, L, t, rects) {
   const cg = port ? ctx.createLinearGradient(0, ph - 46, 0, ph + 46) : ctx.createLinearGradient(pw - 46, 0, pw + 46, 0);
   cg.addColorStop(0, 'rgba(0,0,0,0)'); cg.addColorStop(0.5, 'rgba(0,0,0,0.3)'); cg.addColorStop(1, 'rgba(0,0,0,0)');
   ctx.fillStyle = cg;
-  if (port) ctx.fillRect(0, ph - 46, W, 92); else ctx.fillRect(pw - 46, 0, 92, H);
+  if (!liveCv) { if (port) ctx.fillRect(0, ph - 46, W, 92); else ctx.fillRect(pw - 46, 0, 92, H); }
   drawCoverMagic(ctx, o, port ? W / 2 : pw, port ? ph : H / 2, port);
   ctx.restore();
 }
@@ -1578,6 +1581,8 @@ coverToggle.addEventListener('click', function () {
   coverToggle.textContent = state.cover ? 'Выключить обложку' : 'Включить обложку';
   coverToggle.classList.toggle('active', state.cover);
   coverBgGrp.style.display = state.cover ? '' : 'none';
+  const cardEl = document.querySelector('.rightcol .card');
+  if (cardEl) cardEl.classList.toggle('coveron', state.cover);
   const jpgBtn = document.getElementById('jpg');
   if (jpgBtn) { jpgBtn.style.display = state.cover ? 'none' : ''; jpgBtn.disabled = state.cover; }
   const csGrp = document.getElementById('covStyleGrp'), ofGrp = document.getElementById('oFxGrp'), cfGrp = document.getElementById('covFontGrp');
@@ -2307,6 +2312,8 @@ function applySharedState() {
     if (mb && !mb.hidden && !mb.classList.contains('active')) mb.click();
   }
   if (state.cover) {
+    const cardEl0 = document.querySelector('.rightcol .card');
+    if (cardEl0) cardEl0.classList.add('coveron');
     coverToggle.textContent = 'Выключить обложку';
     coverToggle.classList.add('active');
     coverBgGrp.style.display = '';
