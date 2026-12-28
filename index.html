@@ -2253,22 +2253,6 @@ function unpackCompact(s) {
     return d;
   } catch (e) { return null; }
 }
-function getTokenParam() {
-  let t = (location.search.match(/[?&]t=([A-Za-z0-9.\-_]{1,64})/) || [])[1] || '';
-  if (t) return t;
-  try {
-    const wapp = window.Telegram && window.Telegram.WebApp;
-    let sp = (wapp && wapp.initDataUnsafe && wapp.initDataUnsafe.start_param) ||
-      decodeURIComponent((location.search.match(/[?&]tgWebAppStartParam=([^&]+)/) || [])[1] || '');
-    sp = String(sp || '').trim();
-    if (!sp) return '';
-    let mm = sp.match(/[?&]t=([A-Za-z0-9.\-_]{1,64})/);
-    if (mm) return mm[1];
-    if (/[?&]v=/.test(sp)) return '';
-    if (/^[A-Za-z0-9.\-_]{4,64}$/.test(sp)) return sp;
-  } catch (e) {}
-  return '';
-}
 function applySharedState() {
   if (document.getElementById('exBar')) return;
   let m = null;
@@ -2279,24 +2263,7 @@ function applySharedState() {
     if (sp) m = String(sp).match(/[?&]v=([A-Za-z0-9.\-_]+)/);
   } catch (e) {}
   if (!m) m = location.hash.match(/#(?:s|v)=([A-Za-z0-9.\-_]+)/) || location.search.match(/[?&](?:s|v)=([A-Za-z0-9.\-_]+)/);
-  if (!m) {
-    const tok = getTokenParam();
-    if (!tok) return;
-    statusEl.textContent = 'Загружаю открытку из ссылки…';
-    fetch(SHARE_API.replace(/\/share\/[^/?#]*$/, '/card/') + tok)
-      .then(function (r) { return r.text().then(function (t) { return { ok: r.ok, text: t }; }); })
-      .then(function (res) {
-        let data = null;
-        try { data = JSON.parse(res.text); } catch (e) {}
-        const payload = (data && data.v) ? String(data.v) : (data && data.card ? b64e(JSON.stringify(data.card)) : '');
-        if (payload) { location.replace(location.pathname + '?v=' + payload); return; }
-        location.replace(location.pathname + '?notfound=1');
-      })
-      .catch(function () {
-        location.replace(location.pathname + '?notfound=1');
-      });
-    return;
-  }
+  if (!m) return;
   let d = (m[1] && m[1][0] === 'k') ? unpackCompact(m[1]) : null;
   if (!d) { try { d = JSON.parse(b64d(m[1])); } catch (e) {} }
   if (!d || typeof d !== 'object') return;
@@ -2325,7 +2292,7 @@ function applySharedState() {
   ['left', 'center', 'right'].forEach(function (al) { syncRow('aln-' + al, al); });
   Array.prototype.forEach.call(document.querySelectorAll('#effects button'), function (b) {
     const e = b.dataset.e;
-    if (e in state.effects && b.classList.contains('active') !== state.effects[e]) b.click();
+    if (e in state.effects) b.classList.toggle('active', state.effects[e]);
   });
   ['shape', 'col', 'side'].forEach(function (g) {
     const host = document.getElementById('gar-' + g);
@@ -2383,12 +2350,12 @@ function buildShareLinks() {
     pick[k] = state[k];
   });
   const eff = { snow: !!state.effects.snow, fireworks: !!state.effects.fireworks, sparklers: !!state.effects.sparklers, garland: !!state.effects.garland };
-  if (JSON.stringify(eff) !== JSON.stringify(DEFAULTS.effects)) pick.effects = eff;
+  pick.effects = eff;
   if (pick.bg !== undefined && (pick.bg >= BACKGROUNDS.length || pick.bg < 0)) pick.bg = 0;
   if (pick.coverBg !== undefined && (pick.coverBg >= BACKGROUNDS.length || pick.coverBg < 0)) pick.coverBg = 0;
   if (pick.cover !== undefined) { pick.coverT = pick.cover ? 0 : 1; pick.cs = pick.cover ? 0 : 1; }
+  window.__sharePick = pick; // полный конфиг открытки — уйдёт боту коротким токеном
   const payload = b64e(JSON.stringify(pick));
-  window.__sharePick = pick;
   const url = (location.href.split('#')[0].split('?')[0]) + (payload ? '?v=' + payload + '&t=' + Date.now() : '');
   if (!/^https?:/i.test(location.href)) {
     statusEl.textContent = 'Ссылку нельзя собрать с локального файла: сначала выложите открытку на хостинг с HTTPS (GitHub Pages, Vercel), откройте её в браузере — и кнопка заработает';
@@ -2397,7 +2364,7 @@ function buildShareLinks() {
   const nm = (state.name || '').trim();
   const text = (nm ? 'Открытка для ' + nm : 'Новогодняя открытка') + ' — откройте по ссылке!';
   const link = 'https://t.me/share/url?url=' + encodeURIComponent(url) + '&text=' + encodeURIComponent(text);
-  return { url: url, text: text, tg: link, v: payload, pick: pick };
+  return { url: url, text: text, tg: link };
 }
 function openExternal(u) {
   const tg = window.Telegram && window.Telegram.WebApp;
@@ -2420,37 +2387,15 @@ if (sbTg) sbTg.addEventListener('click', function () {
     const ls = buildShareLinks(); if (!ls) return;
     const tg = window.Telegram && window.Telegram.WebApp;
     const uid = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) ? tg.initDataUnsafe.user.id : null;
-    // Результат всегда показываем окном поверх страницы — строка статуса
-    // в редакторе на телефоне уходит под кнопки и её не видно.
-    const showResult = function (title, note) {
-      let m = document.getElementById('shareResultModal');
-      if (!m) {
-        m = document.createElement('div');
-        m.id = 'shareResultModal';
-        m.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:99999;padding:16px;';
-        m.innerHTML = '<div style="background:#fff;border-radius:14px;max-width:340px;width:100%;padding:18px;text-align:center;">'
-          + '<div id="srTitle" style="font-size:18px;font-weight:600;margin-bottom:8px;"></div>'
-          + '<div id="srNote" style="font-size:14px;color:#555;margin-bottom:14px;white-space:pre-line;"></div>'
-          + '<button type="button" id="srOk" style="background:#2a7a2a;color:#fff;border:0;border-radius:10px;padding:10px 22px;font-size:15px;cursor:pointer;">Отлично</button>'
-          + '</div>';
-        document.body.appendChild(m);
-        m.addEventListener('click', function (e) { if (e.target === m || e.target.id === 'srOk') { m.hidden = true; m.style.display = 'none'; } });
-      }
-      m.hidden = false;
-      m.style.display = 'flex';
-      document.getElementById('srTitle').textContent = title;
-      document.getElementById('srNote').textContent = note;
-    };
-    const openShareWin = function (u) {
-      if (tg && tg.openTelegramLink) tg.openTelegramLink(u); else window.open(u, '_blank');
-    };
+    // Универсальная отправка: открытка шлёт данные прямо на сервер бота.
+    // Работает из кнопки меню, из кнопки клавиатуры и по прямой ссылке.
     const sendDataAttempt = function () {
       if (tg && typeof tg.sendData === 'function') {
         try {
           tg.sendData(JSON.stringify({ type: 'share', to: (state.name || '').trim(), url: ls.url }));
           cls();
           return true; // при успехе Telegram сам закрывает мини-апп
-        } catch (e) { /* из кнопки меню sendData запрещён — дальше запасной путь */ }
+        } catch (e) { /* дальше — окно пересылки */ }
       }
       return false;
     };
@@ -2460,55 +2405,50 @@ if (sbTg) sbTg.addEventListener('click', function () {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          to: (state.name || '').trim(),
-          name: (state.name || '').trim(),
-          url: ls.url,
-          v: ls.v || '',
-          card: JSON.stringify(ls.pick || {}),
-          uid: uid,
-          user_id: uid,
-          initData: (tg && typeof tg.initData === 'string') ? tg.initData : ''
+          to: (state.name || '').trim(), name: (state.name || '').trim(),
+          url: ls.url, uid: uid, user_id: uid,
+          initData: (tg && tg.initData) || '',
+          card: JSON.stringify(window.__sharePick || {})
         })
       }).then(function (r) {
-        // Ответ читаем как текст: бот может прислать и JSON, и простое "ok" —
-        // старые версии бота отвечали текстом, и разбор JSON падал.
-        return r.text().then(function (t) { return { status: r.status, text: t }; });
-      }).then(function (res) {
-        let data = null;
-        try { data = JSON.parse(res.text); } catch (e) {
-          // Не JSON: бот ответил простым текстом. "ok" считаем успехом.
-          if (res.status === 200 && res.text.trim().toLowerCase() === 'ok') data = { ok: true };
-        }
-        if (data && data.ok) {
-          cls();
-          showResult('🎉 Готово!', 'Открытка отправлена в чат с ботом.\nСкопируйте сообщение с открыткой и перешлите его получателю.');
-          return;
-        }
-        if (data && data.action === 'pick_chat' && data.url) {
-          cls();
-          showResult('Выберите чат', 'Бот не увидел, из какого чата вы открыли открытку. Сейчас откроется список чатов — выберите получателя, и ссылка уйдёт как сообщение.');
-          setTimeout(function () {
-            openShareWin('https://t.me/share/url?url=' + encodeURIComponent(data.url));
-          }, 400);
-          return;
-        }
-        if (sendDataAttempt()) return;
-        openShareWin(ls.tg);
-        cls();
-        showResult('Открылось окно пересылки', 'Сервер бота ответил неожиданно — отправили открытку ссылкой.');
-      }).catch(function () {
-        if (sendDataAttempt()) return;
-        // Сервер недоступен: запасной путь — окно пересылки
-        openShareWin(ls.tg);
-        cls();
-        showResult('Сервер бота не ответил', 'Открытку можно отправить ссылкой через открывшееся окно. Проверьте, что бот запущен на хостинге.');
-      });
+        return r.text().then(function (txt) {
+          let d = null;
+          try { d = JSON.parse(txt); } catch (e) {}
+          if (!d && typeof txt === 'string' && txt.trim().slice(0, 40).indexOf('ok') !== -1) d = { ok: true };
+          if (!r.ok && (!d || d.ok !== true)) throw new Error('HTTP ' + r.status);
+          return d || { ok: true };
+        });
+      })
+        .then(function (data) {
+          if (data && data.action === 'pick_chat' && data.url) {
+            const pickLink = 'https://t.me/share/url?url=' + encodeURIComponent(data.url);
+            if (tg && tg.openTelegramLink) tg.openTelegramLink(pickLink); else window.open(pickLink, '_blank');
+            cls(); showDone('Выберите чат получателя в открывшемся окне 🎄');
+            return;
+          }
+          if (!data || !data.ok) { sendDataAttempt(); return; }
+          cls(); showDone('Откройте чат с ботом — там открытка 🎄 Скопируйте сообщение с открыткой и перешлите его получателю');
+        })
+        .catch(function (err) {
+          if (sendDataAttempt()) return;
+          // Сервер бота недоступен: запасной путь — окно пересылки
+          if (tg && tg.openTelegramLink) tg.openTelegramLink(ls.tg); else window.open(ls.tg, '_blank');
+          cls(); showDone('Бот недоступен — открылось окно пересылки: перешлите открытку оттуда получателю', true);
+        });
       return;
     }
-    // Адрес сервера бота ещё не вписан в SHARE_API: сразу окно пересылки
-    openShareWin(ls.tg);
+    // Запасной путь, если адрес сервера бота ещё не вписан: sendData работает
+    // только при запуске из кнопки клавиатуры в чате с ботом
+    if (tg && typeof tg.sendData === 'function' && uid === null) {
+      try {
+        tg.sendData(JSON.stringify({ type: 'share', to: (state.name || '').trim(), url: ls.url }));
+        cls();
+        return; // при успехе Telegram сам закрывает мини-апп
+      } catch (e) { /* падаем в окно пересылки */ }
+    }
+    if (tg && tg.openTelegramLink) tg.openTelegramLink(ls.tg); else window.open(ls.tg, '_blank');
+    if (typeof statusEl !== 'undefined' && statusEl) statusEl.textContent = 'Красивая отправка включится после заливки bot.py на хостинг: в файле index.html впишите адрес сервера в SHARE_API';
     cls();
-    showResult('Отправка ссылкой', 'Адрес сервера бота не вписан в SHARE_API — открытка уйдёт простой ссылкой.');
   });
   const swa = document.getElementById('sWa');
   if (swa) swa.addEventListener('click', function () {
@@ -2576,8 +2516,7 @@ applySharedState();
       decodeURIComponent((location.search.match(/[?&]tgWebAppStartParam=([^&]+)/) || [])[1] || '');
     spView = /[?&]v=/.test(sp0 || '');
   } catch (e) {}
-  const isView = spView || /[?&]v=/.test(location.search) || /#v=/.test(location.hash) || !!getTokenParam();
-  if (/notfound=1/.test(location.search)) { statusEl.textContent = 'Открытка по ссылке не найдена — покажу редактор'; return; }
+  const isView = spView || /[?&]v=/.test(location.search) || /#v=/.test(location.hash);
   if (!isView) return;
   const css = document.createElement('style');
   css.textContent = 'body{background:#1a140f!important;margin:0!important;min-height:100vh!important;display:flex!important;align-items:center!important;justify-content:center!important;flex-direction:column!important;gap:10px!important}' +
@@ -2627,37 +2566,5 @@ document.getElementById('cardSite').addEventListener('click', function () {
     statusEl.textContent = 'Не удалось собрать открытку: ' + ((e && e.message) || e);
   }
 });
-</script>
-<script>
-(function () {
-  // Ищем ближайший видимый оверлей (модальное окно) от элемента клика
-  function findOverlay(el) {
-    var n = el;
-    while (n && n !== document.body) {
-      var st = getComputedStyle(n);
-      if (st.position === 'fixed') return n;
-      n = n.parentElement;
-    }
-    return null;
-  }
-  function hide(m) {
-    if (!m) return;
-    m.hidden = true;           // если окно прячется атрибутом hidden
-    m.style.display = 'none';  // если показано инлайн-стилем — это и был баг
-  }
-  document.addEventListener('click', function (e) {
-    var b = e.target.closest ? e.target.closest('button') : null;
-    if (b && (b.textContent || '').trim() === 'Отлично') {
-      hide(findOverlay(b));
-      return;
-    }
-    // тап мимо окна (по затемнению) — закрываем, как и задумано
-    if (!b && e.target === findOverlay(e.target) && (e.target.textContent || '').indexOf('Готово') !== -1) {
-      hide(e.target);
-    }
-  }, true);
-})();
-</script>
-
-</body>
+</script></body>
 </html>
