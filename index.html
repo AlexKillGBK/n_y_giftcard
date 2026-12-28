@@ -155,6 +155,7 @@
   .shbtn svg { flex: 0 0 auto; }
   .shbtn:active { transform: scale(.97); }
   #sTg { background: #2aabee; } #sWa { background: #25d366; color: #083318; } #sVk { background: #0077ff; } #sMax { background: linear-gradient(135deg,#2f7bf7 0%,#9b3ff2 100%); }
+  #sCopy { grid-column: 1 / -1; background: #1d2333; color: #f7c948; border: 1px solid rgba(247, 201, 72, .45); font-weight: 600; }
     .shbot:active { transform: scale(.98); }
 </style>
 </head>
@@ -2438,26 +2439,6 @@ if (sbTg) sbTg.addEventListener('click', function () {
     const tg2 = window.Telegram && window.Telegram.WebApp;
     const uid2 = (tg2 && tg2.initDataUnsafe && tg2.initDataUnsafe.user) ? tg2.initDataUnsafe.user.id : null;
     const finish = function (link) { copyText(link, function () { showToast('Ссылка на открытку успешно скопирована'); }); };
-    if (typeof SHARE_API === 'string' && SHARE_API && SHARE_API.indexOf('vash-proekt') === -1) {
-      // просим бота короткую ссылку: конфиг уйдёт к нему, скопируется компактный ?t=
-      fetch(SHARE_API, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          to: (state.name || '').trim(), name: (state.name || '').trim(),
-          url: ls.url, v: ls.v || '',
-          card: JSON.stringify(ls.pick || window.__sharePick || {}),
-          uid: uid2, user_id: uid2,
-          initData: (tg2 && tg2.initData) || ''
-        })
-      }).then(function (r) { return r.text(); })
-        .then(function (t) {
-          let d = null; try { d = JSON.parse(t); } catch (e) {}
-          finish((d && d.url) ? d.url : ls.url);
-        })
-        .catch(function () { finish(ls.url); });
-      return;
-    }
     finish(ls.url);
   });
   const stg = document.getElementById('sTg');
