@@ -15,7 +15,7 @@
   .sub { color: #9aa3b8; font-size: 14px; margin-bottom: 14px; text-align: center; }
   .card { position: relative; z-index: 1; width: min(680px, 100%); border-radius: 14px; box-shadow: 0 18px 50px rgba(0, 0, 0, .55); background: #000; }
   .card.coveron { background: transparent; box-shadow: 0 18px 50px rgba(0, 0, 0, .3); }
-  #dimlayer { position: absolute; inset: -4px; border-radius: 18px; background: transparent; box-shadow: 0 0 24px 16px rgba(4, 6, 12, .32), 0 0 54px 40px rgba(4, 6, 12, .2), 0 0 90px 66px rgba(4, 6, 12, .12); opacity: 0; pointer-events: none; transition: opacity .35s ease; z-index: -1; }
+  #dimlayer { position: absolute; inset: -4px; border-radius: 18px; background: transparent; box-shadow: 0 0 8px 3px rgba(4, 6, 12, .45), 0 0 18px 8px rgba(4, 6, 12, .3), 0 0 30px 14px rgba(4, 6, 12, .18); opacity: 0; pointer-events: none; transition: opacity .35s ease; z-index: -1; }
   #dimlayer.on { opacity: 1; }
   canvas { display: block; width: 100%; height: auto; border-radius: 14px; }
   .panel { width: min(680px, 100%); background: rgba(28, 33, 48, .92); border: 1px solid rgba(255, 255, 255, .08); border-radius: 14px; padding: 14px; margin-top: 14px; display: flex; flex-direction: column; gap: 12px; }
@@ -26,6 +26,8 @@
   .sphead { display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 11px 12px; background: none; border: none; color: #e8ecf6; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
   .sphead .chev { color: #aeb6c8; transition: transform .3s ease; }
   .spoiler.open .chev { transform: rotate(180deg); }
+  .sg .sphead { padding: 8px 4px; font-size: 13px; font-weight: 600; color: #f7c948; }
+  .sg .spbody { gap: 9px; }
   .spbody { max-height: 0; overflow: hidden; transition: max-height .35s ease; display: flex; flex-direction: column; gap: 10px; }
   .optgrp { display: flex; flex-direction: column; gap: 5px; }
     .optname { font-size: 13px; color: #aeb6c8; }
@@ -112,7 +114,7 @@
   @media (min-width: 1080px) {
     .layout { display: grid; grid-template-columns: minmax(360px, 460px) minmax(560px, 1fr); gap: 28px; align-items: start; }
     .panel { order: -1; width: 100%; margin-top: 0; }
-    .rightcol { order: 1; position: sticky; top: calc(max(env(safe-area-inset-top, 0px), var(--tg-content-safe-area-inset-top, 0px)) + 64px); }
+    .rightcol { order: 1; position: sticky; top: calc(max(env(safe-area-inset-top, 0px), var(--tg-content-safe-area-inset-top, 0px)) + 10px); }
     .card { width: 100%; }
     .opts { grid-template-columns: 1fr; gap: 10px; }
     .ptrow { max-width: 100%; }
@@ -137,7 +139,7 @@
   .actions .dlrow { display: flex; gap: 6px; }
   .actions .dlrow button { flex: 1 1 0; min-width: 0; padding: 12px 6px; border-radius: 10px; font-size: 15px; }
   @media (max-width: 1079px) {
-    .rightcol { position: sticky; top: calc(max(env(safe-area-inset-top, 0px), var(--tg-content-safe-area-inset-top, 0px)) + 64px); z-index: 30; padding-top: 4px; }
+    .rightcol { position: sticky; top: calc(max(env(safe-area-inset-top, 0px), var(--tg-content-safe-area-inset-top, 0px)) + 10px); z-index: 30; padding-top: 4px; }
     .rightcol.glued .card { width: 100%; }
     .rightcol.glued .strip-host { display: none; }
   }
@@ -177,7 +179,7 @@
     <button type="button" id="md-manual">Вручную</button>
   </div>
   <div class="opts">
-    <div class="spoiler"><button type="button" class="sphead"><span>Текст и шрифт</span><span class="chev">&#9662;</span></button><div class="spbody">
+    
     <div class="optgrp"><div class="optname">Размер шрифта:</div><div class="optbtns ptrow">
       <button type="button" id="pt-dn" class="icn" aria-label="Уменьшить размер"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span id="pt-val">18 pt</span><button type="button" id="pt-up" class="icn" aria-label="Увеличить размер"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     </div></div>
@@ -190,9 +192,8 @@
     <div class="optgrp"><div class="optname">Выравнивание</div><div class="optbtns">
       <button type="button" id="aln-left" class="icn active" title="По левому краю" aria-label="По левому краю"><svg viewBox="0 0 24 18" aria-hidden="true"><rect x="2" y="3" width="13" height="2.6" rx="1.3" fill="currentColor"/><rect x="2" y="7.7" width="20" height="2.6" rx="1.3" fill="currentColor"/><rect x="2" y="12.4" width="9.5" height="2.6" rx="1.3" fill="currentColor"/></svg></button><button type="button" id="aln-center" class="icn" title="По центру" aria-label="По центру"><svg viewBox="0 0 24 18" aria-hidden="true"><rect x="5.5" y="3" width="13" height="2.6" rx="1.3" fill="currentColor"/><rect x="2" y="7.7" width="20" height="2.6" rx="1.3" fill="currentColor"/><rect x="7.25" y="12.4" width="9.5" height="2.6" rx="1.3" fill="currentColor"/></svg></button><button type="button" id="aln-right" class="icn" title="По правому краю" aria-label="По правому краю"><svg viewBox="0 0 24 18" aria-hidden="true"><rect x="9" y="3" width="13" height="2.6" rx="1.3" fill="currentColor"/><rect x="2" y="7.7" width="20" height="2.6" rx="1.3" fill="currentColor"/><rect x="12.5" y="12.4" width="9.5" height="2.6" rx="1.3" fill="currentColor"/></svg></button>
     </div></div>
-  </div>
   </div></div>
-    <div class="spoiler"><button type="button" class="sphead"><span>Эффекты и ползунки</span><span class="chev">&#9662;</span></button><div class="spbody"><div class="optgrp"><div class="optname">Эффекты</div><div class="fxline">
+    <div class="optgrp"><div class="optname">Эффекты</div><div class="fxline">
   <div class="effects" id="effects">
     <button type="button" data-e="snow" class="active">Снег</button>
     <button type="button" data-e="fireworks">Салют</button>
@@ -208,30 +209,26 @@
     <div class="optgrp"><div class="optname">Расположение</div><div class="optbtns" id="gar-side"><button type="button" data-v="left">Слева</button><button type="button" data-v="right">Справа</button><button type="button" data-v="both" class="active">Оба края</button></div></div>
   </div>
   <div class="sldrow" id="sldrow">
-    <div class="sldgroup" id="sg-snow"><div class="sldhdr">Снег</div>
+    <div class="spoiler sg" id="sg-snow"><button type="button" class="sphead"><span>Снег</span><span class="chev">&#9662;</span></button><div class="spbody">
     <label class="sld" id="sld-snowN"><span>Количество</span><input type="range" id="sl-snowN" min="20" max="300" step="10" value="130"><b id="sl-snowN-v">130</b></label>
     <label class="sld" id="sld-snowV"><span>Скорость</span><input type="range" id="sl-snowV" min="0.2" max="2.5" step="0.1" value="1"><b id="sl-snowV-v">1</b></label>
     <label class="sld" id="sld-snowA"><span>Наклон падения</span><input type="range" id="sl-snowA" min="-100" max="100" step="10" value="0"><b id="sl-snowA-v">0</b></label>
-    </div>
-    <div class="sldgroup" id="sg-fw"><div class="sldhdr">Салют</div>
+    </div></div></div>div class="spoiler sg" id="sg-fw"><button type="button" class="sphead"><span>Салют</span><span class="chev">&#9662;</span></button><div class="spbody">
     <label class="sld" id="sld-fwN"><span>Частота залпов</span><input type="range" id="sl-fwN" min="2" max="20" step="1" value="14"><b id="sl-fwN-v">14</b></label>
-    </div>
-    <div class="sldgroup" id="sg-spk"><div class="sldhdr">Бенгальские огни</div>
+    </div></div></div>div class="spoiler sg" id="sg-spk"><button type="button" class="sphead"><span>Бенгальские огни</span><span class="chev">&#9662;</span></button><div class="spbody">
     <label class="sld" id="sld-spkN"><span>Количество</span><input type="range" id="sl-spkN" min="1" max="10" step="1" value="4"><b id="sl-spkN-v">4</b></label>
     <label class="sld" id="sld-spkS"><span>Размер</span><input type="range" id="sl-spkS" min="0.5" max="3.5" step="0.1" value="1"><b id="sl-spkS-v">1</b></label>
-    </div>
-    <div class="sldgroup" id="sg-gar"><div class="sldhdr">Гирлянда</div>
+    </div></div></div>div class="spoiler sg" id="sg-gar"><button type="button" class="sphead"><span>Гирлянда</span><span class="chev">&#9662;</span></button><div class="spbody">
     <label class="sld" id="sld-garC"><span>Количество</span><input type="range" id="sl-garC" min="1" max="6" step="1" value="3"><b id="sl-garC-v">3</b></label>
     <label class="sld" id="sld-garN"><span>Лампочек на гирлянде</span><input type="range" id="sl-garN" min="4" max="24" step="1" value="10"><b id="sl-garN-v">10</b></label>
     <label class="sld" id="sld-garV"><span>Скорость мерцания</span><input type="range" id="sl-garV" min="0.2" max="3" step="0.1" value="1"><b id="sl-garV-v">1</b></label>
-    </div>
+    </div></div></div>iv>
   </div>
-  </div></div>
-    <div class="spoiler"><button type="button" class="sphead"><span>Обложка-раскладушка</span><span class="chev">&#9662;</span></button><div class="spbody"><div class="garopts" id="coveropts">
+    <div class="garopts" id="coveropts">
     <div class="optgrp"><div class="optname">Обложка-раскладушка</div><div class="optbtns"><button type="button" id="coverToggle">Включить обложку</button></div></div>
     <div class="optgrp" id="coverBgGrp" style="display:none"><div class="optname">Фон обложки</div><div class="optbtns covrow" id="coverBg"></div></div><div class="optgrp" id="covStyleGrp" style="display:none"><div class="optname">Стиль обложки</div><div class="optbtns covrow flat" id="coverStyle"></div></div><div class="optgrp" id="covFontGrp" style="display:none"><div class="optname">Шрифт обложки</div><div class="optbtns covrow flat" id="coverFont"></div></div><div class="optgrp" id="oFxGrp" style="display:none"><div class="optname">Эффект открытия</div><div class="optbtns covrow flat" id="openFx"></div></div>
   </div>
-</div></div>
+</div>
     <div class="bgstrip" id="bgstrip"></div>
   <input type="file" id="bgfile" accept="image/*" style="display:none">
   <div class="actions">
@@ -1684,7 +1681,13 @@ SLDS.forEach(function (s) {
 });
 function updateSliders() {
   const E = state.effects;
-  const show = function (id, on) { document.getElementById(id).style.display = on ? '' : 'none'; };
+  const show = function (id, on) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const was = el.style.display !== 'none';
+    el.style.display = on ? '' : 'none';
+    if (on && !was) { el.classList.remove('open'); const b = el.querySelector('.spbody'); if (b) b.style.maxHeight = '0px'; }
+  };
   show('sg-snow', E.snow); show('sg-fw', E.fireworks); show('sg-spk', E.sparklers); show('sg-gar', E.garland);
   document.getElementById('garopts').classList.toggle('show', E.garland);
 }
