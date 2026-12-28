@@ -13,11 +13,11 @@
   body { margin: 0; min-height: 100vh; background: radial-gradient(1200px 700px at 50% -10%, #232a3f, #0d1120 70%); color: #f5f2ea; font-family: Georgia, "Times New Roman", serif; display: flex; flex-direction: column; align-items: center; padding: 16px 12px 40px; }
   h1 { font-size: clamp(20px, 4vw, 30px); margin: 4px 0 2px; color: #f7c948; font-weight: normal; letter-spacing: .5px; }
   .sub { color: #9aa3b8; font-size: 14px; margin-bottom: 14px; text-align: center; }
-  .card { position: relative; width: min(680px, 100%); border-radius: 14px; overflow: hidden; box-shadow: 0 18px 50px rgba(0, 0, 0, .55); background: #000; }
+  .card { position: relative; z-index: 1; width: min(680px, 100%); border-radius: 14px; box-shadow: 0 18px 50px rgba(0, 0, 0, .55); background: #000; }
   .card.coveron { background: transparent; box-shadow: 0 18px 50px rgba(0, 0, 0, .3); }
-  #dimlayer { position: fixed; inset: 0; background: rgba(4, 6, 12, .48); opacity: 0; pointer-events: none; transition: opacity .35s ease; z-index: -1; }
+  #dimlayer { position: absolute; inset: -38px; border-radius: 48px; background: radial-gradient(closest-side, rgba(4, 6, 12, 0) 42%, rgba(4, 6, 12, .62) 72%, rgba(4, 6, 12, 0) 100%); opacity: 0; pointer-events: none; transition: opacity .35s ease; z-index: -1; }
   #dimlayer.on { opacity: 1; }
-  canvas { display: block; width: 100%; height: auto; }
+  canvas { display: block; width: 100%; height: auto; border-radius: 14px; }
   .panel { width: min(680px, 100%); background: rgba(28, 33, 48, .92); border: 1px solid rgba(255, 255, 255, .08); border-radius: 14px; padding: 14px; margin-top: 14px; display: flex; flex-direction: column; gap: 12px; }
   .row { display: flex; gap: 10px; }
   .row > * { flex: 1; }
@@ -133,9 +133,21 @@
   .actions .dlrow button { flex: 1 1 0; min-width: 0; padding: 12px 6px; border-radius: 10px; font-size: 15px; }
   @media (max-width: 1079px) {
     .rightcol { position: sticky; top: 0; z-index: 30; padding-top: 4px; }
-    .rightcol.glued .card { width: min(300px, 62vw); margin: 0 auto; }
+    .rightcol.glued .card { width: 100%; }
     .rightcol.glued .strip-host { display: none; }
   }
+  .modal { position: fixed; inset: 0; background: rgba(4, 6, 12, .66); display: flex; align-items: center; justify-content: center; z-index: 100; padding: 16px; }
+  .modal[hidden] { display: none !important; }
+  .mbox { background: #1c2130; border: 1px solid rgba(255, 255, 255, .12); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 12px; width: min(340px, 94vw); }
+  .mtitle { color: #f7c948; font-weight: bold; text-align: center; }
+  .mbox .dlrow { display: flex; gap: 6px; }
+  .mbox .dlrow button { flex: 1 1 0; min-width: 0; padding: 12px 6px; border-radius: 10px; font-size: 15px; font-family: inherit; cursor: pointer; border: 1px solid rgba(255, 255, 255, .14); }
+  .mclose { padding: 10px; border-radius: 10px; font-family: inherit; cursor: pointer; background: #12172a; color: #aeb6c8; border: 1px solid rgba(255, 255, 255, .14); }
+  .shrow { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .shbtn { display: flex; align-items: center; gap: 8px; justify-content: center; padding: 12px 8px; border-radius: 10px; font-size: 14px; font-family: inherit; cursor: pointer; border: none; color: #fff; }
+  .shbtn svg { flex: 0 0 auto; }
+  .shbtn:active { transform: scale(.97); }
+  #sTg { background: #2aabee; } #sWa { background: #25d366; color: #083318; } #sVk { background: #0077ff; } #sMax { background: #7c4dff; }
 </style>
 </head>
 <body>
@@ -144,8 +156,7 @@
 
 <div class="layout">
 <div class="rightcol">
-<div id="dimlayer"></div>
-<div class="card"><canvas id="card" width="800" height="560"></canvas></div>
+<div class="card"><div id="dimlayer"></div><canvas id="card" width="800" height="560"></canvas></div>
 <div class="strip-host" id="strip-host"></div>
 </div>
 <div class="panel">
@@ -217,7 +228,9 @@
   <div class="actions">
     <button type="button" class="b-main" id="gen">Составить поздравление</button>
     <button type="button" class="b-jpg" id="verse">В стихах</button>
-    <div class="dlwrap"><div class="dlcap">Скачать</div><div class="dlrow"><button type="button" class="b-jpg" id="jpg">JPEG</button><button type="button" class="b-gif" id="gif">GIF</button><button type="button" class="b-jpg" id="cardSite">HTML</button></div></div><button type="button" class="b-jpg" id="shareTg">Поделиться в Telegram</button>
+    <button type="button" class="b-jpg" id="dlBtn">Скачать</button><button type="button" class="b-jpg" id="shareTg">Поделиться</button>
+<div class="modal" id="dlModal" hidden><div class="mbox"><div class="mtitle">Скачать открытку</div><div class="dlrow"><button type="button" class="b-jpg" id="jpg">JPEG</button><button type="button" class="b-gif" id="gif">GIF</button><button type="button" class="b-jpg" id="cardSite">HTML</button></div><button type="button" class="mclose" id="dlClose">Закрыть</button></div></div>
+<div class="modal" id="shModal" hidden><div class="mbox"><div class="mtitle">Поделиться открыткой</div><div class="shrow"><button type="button" class="shbtn" id="sTg"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M21.9 4.4c.2-1-.7-1.8-1.6-1.4L2.7 9.9c-1 .4-1 1.8.1 2.1l4.4 1.4 1.7 5.3c.3.9 1.4 1.1 2 .4l2.5-2.6 4.5 3.3c.9.6 2.1.2 2.3-.9l1.7-14.5zM9.2 13.1l8.8-5.6c.2-.1.4.2.2.3l-7.3 6.6-.3 3-1.4-4.3z"/></svg>Telegram</button><button type="button" class="shbtn" id="sWa"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.5 14.1c-.2.7-1.3 1.3-1.9 1.4-.5.1-1.1.1-1.8-.1-.4-.1-1-.3-1.7-.6-2.9-1.3-4.8-4.2-5-4.4-.1-.2-1.2-1.6-1.2-3.1 0-1.5.8-2.2 1-2.5.3-.3.6-.4.8-.4h.6c.2 0 .4 0 .7.5.2.6.8 2 .9 2.1.1.2.1.4 0 .6l-.4.6c-.1.2-.3.4-.1.7.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.4 2.4 1.5.3.2.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2 1c.3.1.5.2.6.3.1.2.1.9-.1 1.6z"/></svg>WhatsApp</button><button type="button" class="shbtn" id="sVk"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M13 18.4c-6.2 0-9.7-4.2-9.9-11.2h3.1c.1 5.2 2.4 7.4 4.2 7.9V7.2h2.9v4.4c1.8-.2 3.6-2.2 4.2-4.4h2.9c-.5 2.7-2.5 4.8-3.8 5.6 1.3.7 3.6 2.5 4.4 5.6h-3.2c-.6-2-2.3-3.5-4.5-3.8v3.8h-.3z"/></svg>ВКонтакте</button><button type="button" class="shbtn" id="sMax"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M4 20V4h4l4 6 4-6h4v16h-4V10l-4 6-4-6v10H4z"/></svg>MAX</button></div><button type="button" class="mclose" id="shClose">Закрыть</button></div></div>
   </div>
   </div>
 </div>
@@ -2075,7 +2088,7 @@ function buildExportHtml() {
   doc = doc.replace(/<title>[\s\S]*?<\/title>/, '<title>' + title + '</title>');
   const exCss = '<style id="export-css">' +
     'body{background:#1a140f!important;margin:0!important;min-height:100vh!important;display:flex!important;align-items:center!important;justify-content:center!important}' +
-    '.panel,.strip-host,.status,.bgstrip,.optgrp,.cardwrap-note{display:none!important}' +
+    '.panel,.strip-host,.status,.bgstrip,.optgrp,.cardwrap-note,#dimlayer,.modal{display:none!important}' +
     '.layout{max-width:none!important;width:100%!important;padding:0!important}' +
     '.rightcol{width:100%!important;display:flex!important;align-items:center!important;justify-content:center!important}' +
     '.card{width:min(92vw,860px)!important;margin:0!important;position:relative!important}' +
@@ -2086,6 +2099,7 @@ function buildExportHtml() {
 '#exHead .ex-name{font:700 46px/1.12 "PT Sans",Arial,sans-serif;background:linear-gradient(180deg,#fff3cf,#f7c948 55%,#c98f2e);-webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:12px}' +
 '#exHead .ex-sub{font:400 17px/1.5 "PT Sans",Arial,sans-serif;color:rgba(247,233,198,.82);transition:opacity .8s}' +
 '#exHead .ex-sub.off{opacity:0}' +
+    (state.cover ? '<style>body{background:transparent!important}#exHead .ex-sub{color:#7a5c3e!important;text-shadow:none!important}#exHint{color:#7a5c3e!important;text-shadow:none!important}</style>' : '') +
 '#exHint{position:absolute;left:0;right:0;bottom:4.5%;text-align:center;color:#f7e9c6;font:600 17px "PT Sans",Arial,sans-serif;text-shadow:0 2px 10px rgba(0,0,0,.85);pointer-events:none;opacity:.95;transition:opacity .6s}' +
 '#exHint.off{opacity:0}' +
   '#exBar{position:fixed;left:0;right:0;bottom:14px;display:flex;gap:12px;justify-content:center;padding:0 16px;z-index:50}' +
@@ -2307,7 +2321,7 @@ function applySharedState() {
   statusEl.textContent = 'Открытка из ссылки загружена — можно поправить и скачать';
 }
 const sbTg = document.getElementById('shareTg');
-if (sbTg) sbTg.addEventListener('click', function () {
+function buildShareLinks() {
   const pick = {};
   const ALWAYS = { pt: 1, place: 1, font: 1, align: 1 };
   SHARE_KEYS.forEach(function (k) {
@@ -2324,7 +2338,7 @@ if (sbTg) sbTg.addEventListener('click', function () {
   const url = (location.href.split('#')[0].split('?')[0]) + (payload ? '?v=' + payload + '&t=' + Date.now() : '');
   if (!/^https?:/i.test(location.href)) {
     statusEl.textContent = 'Ссылку нельзя собрать с локального файла: сначала выложите открытку на хостинг с HTTPS (GitHub Pages, Vercel), откройте её в браузере — и кнопка заработает';
-    return;
+    return null;
   }
   const nm = (state.name || '').trim();
   const text = (nm ? 'Открытка для ' + nm : 'Новогодняя открытка') + ' — откройте по ссылке!';
@@ -2334,8 +2348,59 @@ if (sbTg) sbTg.addEventListener('click', function () {
   const link = (tg && tg.openTelegramLink && fitsApp)
     ? 'https://t.me/n_y_otkrytka_bot?startapp=' + encodeURIComponent('?v=' + compact)
     : 'https://t.me/share/url?url=' + encodeURIComponent(url) + '&text=' + encodeURIComponent(text);
-  if (tg && tg.openTelegramLink) tg.openTelegramLink(link);
-  else window.open(link, '_blank');
+  return { url: url, text: text, tg: link };
+}
+function openExternal(u) {
+  const tg = window.Telegram && window.Telegram.WebApp;
+  if (tg && tg.openLink) tg.openLink(u); else window.open(u, '_blank');
+}
+if (sbTg) sbTg.addEventListener('click', function () {
+  if (!buildShareLinks()) return;
+  const m = document.getElementById('shModal');
+  if (m) m.hidden = false;
+});
+(function bindShare() {
+  const m = document.getElementById('shModal');
+  if (!m) return;
+  const cls = function () { m.hidden = true; };
+  const sc = document.getElementById('shClose');
+  if (sc) sc.addEventListener('click', cls);
+  m.addEventListener('click', function (e) { if (e.target === m) cls(); });
+  const stg = document.getElementById('sTg');
+  if (stg) stg.addEventListener('click', function () {
+    const ls = buildShareLinks(); if (!ls) return;
+    const tg = window.Telegram && window.Telegram.WebApp;
+    if (tg && tg.openTelegramLink) tg.openTelegramLink(ls.tg); else window.open(ls.tg, '_blank');
+    cls();
+  });
+  const swa = document.getElementById('sWa');
+  if (swa) swa.addEventListener('click', function () {
+    const ls = buildShareLinks(); if (!ls) return;
+    openExternal('https://wa.me/?text=' + encodeURIComponent(ls.text + ' ' + ls.url)); cls();
+  });
+  const svk = document.getElementById('sVk');
+  if (svk) svk.addEventListener('click', function () {
+    const ls = buildShareLinks(); if (!ls) return;
+    openExternal('https://vk.com/share.php?url=' + encodeURIComponent(ls.url) + '&title=' + encodeURIComponent(ls.text)); cls();
+  });
+  const smx = document.getElementById('sMax');
+  if (smx) smx.addEventListener('click', function () {
+    const ls = buildShareLinks(); if (!ls) return;
+    openExternal('https://max.ru/:share?text=' + encodeURIComponent(ls.text + ' ' + ls.url)); cls();
+  });
+})();
+(function bindDownload() {
+  const db = document.getElementById('dlBtn'), m = document.getElementById('dlModal');
+  if (!db || !m) return;
+  db.addEventListener('click', function () { m.hidden = false; });
+  const cl = document.getElementById('dlClose');
+  if (cl) cl.addEventListener('click', function () { m.hidden = true; });
+  m.addEventListener('click', function (e) { if (e.target === m) m.hidden = true; });
+  ['jpg', 'gif', 'cardSite'].forEach(function (id) {
+    const b = document.getElementById(id);
+    if (b) b.addEventListener('click', function () { m.hidden = true; });
+  });
+})();
 });
 (function stickyPreview() {
   const rc = document.querySelector('.rightcol');
