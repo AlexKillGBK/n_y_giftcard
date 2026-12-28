@@ -2388,7 +2388,13 @@ if (sbTg) sbTg.addEventListener('click', function () {
   if (stg) stg.addEventListener('click', function () {
     const ls = buildShareLinks(); if (!ls) return;
     const tg = window.Telegram && window.Telegram.WebApp;
-    if (tg && tg.openTelegramLink) tg.openTelegramLink(ls.tg); else window.open(ls.tg, '_blank');
+    const shareLink = 'https://t.me/share/url?url=' + encodeURIComponent(ls.url) + '&text=' + encodeURIComponent(ls.text);
+    try {
+      if (tg && tg.openTelegramLink) tg.openTelegramLink(shareLink);
+      else if (!window.open(shareLink, '_blank', 'noopener,noreferrer')) {
+        if (statusEl) statusEl.textContent = 'Браузер заблокировал всплывающее окно — разрешите его для этого сайта или скопируйте ссылку: ' + ls.url;
+      }
+    } catch (e) {}
     cls();
   });
   const swa = document.getElementById('sWa');
