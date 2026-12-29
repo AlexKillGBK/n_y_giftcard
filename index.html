@@ -37,12 +37,11 @@
   .optbtns button.icn { display: flex; align-items: center; justify-content: center; padding: 8px 2px; overflow: visible; }
   .optbtns button.icn svg { width: 26px; height: 20px; display: block; }
   .ptrow { align-items: center; }
-  .ptrow span { flex: 1; text-align: center; font-weight: bold; font-size: 15px; color: #f5f2ea; padding: 9px 2px; white-space: nowrap; }
-  .chkrow { display: flex; flex-direction: row; align-items: center; gap: 8px; font-size: 13px; color: #aeb6c8; margin-top: 8px; white-space: nowrap; }
-  .chkrow input[type=checkbox] { appearance: none; -webkit-appearance: none; width: 20px; height: 20px; border-radius: 6px; border: 1.5px solid rgba(247, 201, 72, .55); background: rgba(247, 201, 72, .08); cursor: pointer; position: relative; flex: 0 0 auto; padding: 0; margin: 0; }
-  .chkrow input[type=checkbox]:checked { background: #f7c948; }
-  .chkrow input[type=checkbox]:checked::after { content: ''; position: absolute; left: 6px; top: 2px; width: 5px; height: 10px; border: solid #20242e; border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); }
+  .ptrow .ptval { flex: 1; text-align: center; font-weight: bold; font-size: 15px; color: #f5f2ea; padding: 9px 2px; white-space: nowrap; }
   .ptrow button { flex: 0 0 44px; }
+  #covNameChk { appearance: none; -webkit-appearance: none; width: 20px; height: 20px; flex: 0 0 20px; background: #12172a; border: 1.5px solid rgba(247, 201, 72, .55); border-radius: 6px; cursor: pointer; position: relative; margin: 0; padding: 0; }
+  #covNameChk:checked { background: #f7c948; }
+  #covNameChk:checked::after { content: ''; position: absolute; left: 5px; top: 1px; width: 5px; height: 10px; border: solid #20242e; border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); }
   label { display: flex; flex-direction: column; gap: 5px; font-size: 13px; color: #aeb6c8; }
   input, select, textarea { background: #12172a; border: 1px solid rgba(255, 255, 255, .14); border-radius: 9px; color: #f5f2ea; padding: 10px 12px; font-size: 16px; font-family: inherit; outline: none; }
   textarea { resize: vertical; min-height: 74px; line-height: 1.35; }
@@ -62,6 +61,8 @@
   .actions { display: flex; gap: 10px; flex-wrap: wrap; }
   .actions button { flex: 1 1 160px; padding: 12px 10px; border-radius: 10px; font-size: 15px; border: none; }
   .b-main { background: #f7c948; color: #20242e; font-weight: bold; }
+  #gen { display: block; width: min(680px, 100%); margin: 12px auto 0; padding: 14px 12px; border: none; border-radius: 10px; font-size: 16px; font-family: inherit; cursor: pointer; box-shadow: 0 6px 18px rgba(0, 0, 0, .4); }
+  #gen:active { transform: scale(.99); }
   .b-jpg { background: #2b3550; color: #f5f2ea; border: 1px solid rgba(255, 255, 255, .14) !important; }
   .b-gif { background: #3a2b50; color: #f5f2ea; border: 1px solid rgba(255, 255, 255, .14) !important; }
   button:disabled { opacity: .55; cursor: default; }
@@ -169,7 +170,7 @@
 <div class="layout">
 <div class="rightcol">
 <div class="card"><div id="dimlayer"></div><canvas id="card" width="800" height="560"></canvas></div>
-<div class="strip-host" id="strip-host"></div><button type="button" class="b-main" id="gen" style="display:block;width:calc(100% - 16px);margin:12px auto 0">Составить поздравление</button>
+<div class="strip-host" id="strip-host"></div><button type="button" class="b-main" id="gen">Составить поздравление</button>
 </div>
 <div class="panel">
   <div class="status" id="status">Из набора: нажмите «Составить», чтобы собрать поздравление из заготовок</div>
@@ -191,10 +192,7 @@
   </div>
   <div class="opts">
     
-    <div class="optgrp"><div class="optname">Размер шрифта:</div><div class="optbtns ptrow">
-      <button type="button" id="pt-dn" class="icn" aria-label="Уменьшить размер"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span id="pt-val">18 pt</span><button type="button" id="pt-up" class="icn" aria-label="Увеличить размер"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-    </div></div>
-    <div class="optgrp"><div class="optname">Размер заголовка:</div><div class="optbtns ptrow"><button type="button" id="pth-dn" class="icn" aria-label="Уменьшить размер"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span id="pth-val">18 pt</span><button type="button" id="pth-up" class="icn" aria-label="Увеличить размер"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div><div class="optgrp"><div class="optname">Размер подписи:</div><div class="optbtns ptrow"><button type="button" id="ptf-dn" class="icn" aria-label="Уменьшить размер"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span id="ptf-val">18 pt</span><button type="button" id="ptf-up" class="icn" aria-label="Увеличить размер"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div><div class="optgrp"><div class="optname">Шрифт</div><div class="optbtns">
+    <div class="optgrp"><div class="optname">Размер заголовка</div><div class="optbtns ptrow"><button type="button" id="pth-dn" class="icn" aria-label="Уменьшить размер"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span id="pth-val" class="ptval">18 pt</span><button type="button" id="pth-up" class="icn" aria-label="Увеличить размер"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><div class="optname">Размер текста</div><div class="optbtns ptrow"><button type="button" id="pt-dn" class="icn" aria-label="Уменьшить размер"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span id="pt-val" class="ptval">18 pt</span><button type="button" id="pt-up" class="icn" aria-label="Увеличить размер"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><div class="optname">Размер подписи</div><div class="optbtns ptrow"><button type="button" id="ptf-dn" class="icn" aria-label="Уменьшить размер"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span id="ptf-val" class="ptval">18 pt</span><button type="button" id="ptf-up" class="icn" aria-label="Увеличить размер"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div><div class="optgrp"><div class="optname">Шрифт</div><div class="optbtns">
       <button type="button" id="fnt-classic" class="active" title="Классический" style="font-family:Georgia,'Times New Roman',serif">Аа</button><button type="button" id="fnt-script" title="Рукописный" style="font-family:'Marck Script','Segoe Script',cursive;font-size:17px">Аа</button><button type="button" id="fnt-caveat" title="Каллиграфия" style="font-family:'Caveat','Segoe Script',cursive;font-size:19px">Аа</button><button type="button" id="fnt-neucha" title="Небрежный" style="font-family:'Neucha','Comic Sans MS',cursive;font-size:16px">Аа</button><button type="button" id="fnt-bad" title="Изящный" style="font-family:'Bad Script','Marck Script',cursive;font-size:17px">Аа</button><button type="button" id="fnt-modern" title="Современный" style="font-family:'PT Sans',Arial,sans-serif">Аа</button>
     </div></div>
     <div class="optgrp"><div class="optname">Расположение</div><div class="optbtns">
@@ -241,7 +239,7 @@
   </div>
     <div class="garopts" id="coveropts">
     <div class="optgrp"><div class="optname">Обложка-раскладушка</div><div class="optbtns"><button type="button" id="coverToggle">Включить обложку</button></div></div>
-    <div class="optgrp" id="coverBgGrp" style="display:none"><div class="optname">Фон обложки</div><div class="optbtns covrow" id="coverBg"></div></div><div class="optgrp" id="covStyleGrp" style="display:none"><div class="optname">Стиль обложки</div><div class="optbtns covrow flat" id="coverStyle"></div></div><div class="optgrp" id="covFontGrp" style="display:none"><div class="optname">Шрифт обложки</div><div class="optbtns covrow flat" id="coverFont"></div></div><div class="optgrp" id="covTextGrp" style="display:none"><button type="button" id="covToggle" aria-expanded="false" style="width:100%;text-align:left;background:rgba(247,201,72,.06);border:1px dashed rgba(247,201,72,.45);border-radius:10px;padding:10px 14px;color:#f7c948;font:600 14px/1.3 'PT Sans',Arial,sans-serif;cursor:pointer">Текст обложки. Разверните для редактирования</button><div id="covFields" style="display:none;margin-top:10px"><label>Заголовок обложки<input id="covHeader" placeholder="С Новым годом!" maxlength="80"></label><label class="chkrow"><input type="checkbox" id="covNameChk" checked>Показывать имя получателя</label><div class="optname" style="margin-top:10px">Размер заголовка обложки</div><div class="optbtns ptrow"><button type="button" id="covH-dn" class="icn" aria-label="Уменьшить размер"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span id="covH-val">100%</span><button type="button" id="covH-up" class="icn" aria-label="Увеличить размер"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><div class="optname" style="margin-top:10px">Размер имени обложки</div><div class="optbtns ptrow"><button type="button" id="covN-dn" class="icn" aria-label="Уменьшить размер"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span id="covN-val">100%</span><button type="button" id="covN-up" class="icn" aria-label="Увеличить размер"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div></div><div class="optgrp" id="oFxGrp" style="display:none"><div class="optname">Эффект открытия</div><div class="optbtns covrow flat" id="openFx"></div></div>
+    <div class="optgrp" id="coverBgGrp" style="display:none"><div class="optname">Фон обложки</div><div class="optbtns covrow" id="coverBg"></div></div><div class="optgrp" id="covStyleGrp" style="display:none"><div class="optname">Стиль обложки</div><div class="optbtns covrow flat" id="coverStyle"></div></div><div class="optgrp" id="covFontGrp" style="display:none"><div class="optname">Шрифт обложки</div><div class="optbtns covrow flat" id="coverFont"></div></div><div class="optgrp" id="covTextGrp" style="display:none"><button type="button" id="covToggle" aria-expanded="false" style="width:100%;text-align:left;background:rgba(247,201,72,.06);border:1px dashed rgba(247,201,72,.45);border-radius:10px;padding:10px 14px;color:#f7c948;font:600 14px/1.3 'PT Sans',Arial,sans-serif;cursor:pointer">Текст обложки. Разверните для редактирования</button><div id="covFields" style="display:none;margin-top:10px"><label>Заголовок обложки<input id="covHeader" placeholder="С Новым годом!" maxlength="80"></label><label style="display:flex;align-items:center;gap:9px;font:14px/1.4 'PT Sans',Arial,sans-serif;color:#cfd4dd;margin-top:10px"><input type="checkbox" id="covNameChk" checked> Отображать имя получателя</label><div class="optname" style="margin-top:10px">Размер заголовка обложки</div><div class="optbtns ptrow"><button type="button" id="covHS-dn" class="icn" aria-label="Уменьшить размер"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span id="covHS-val" class="ptval">100 %</span><button type="button" id="covHS-up" class="icn" aria-label="Увеличить размер"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><div class="optname" style="margin-top:8px">Размер имени обложки</div><div class="optbtns ptrow"><button type="button" id="covNS-dn" class="icn" aria-label="Уменьшить размер"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span id="covNS-val" class="ptval">100 %</span><button type="button" id="covNS-up" class="icn" aria-label="Увеличить размер"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div></div><div class="optgrp" id="oFxGrp" style="display:none"><div class="optname">Эффект открытия</div><div class="optbtns covrow flat" id="openFx"></div></div>
   </div>
 <div class="bgstrip" id="bgstrip"></div>
   <input type="file" id="bgfile" accept="image/*" style="display:none">
@@ -832,6 +830,7 @@ function layoutTexts(ctx, L, o) {
   while (wLines.length * lh > H - 40 - fixedH && wSize > wMin) { wSize -= 2; wLines = wrapLines(ctx, L.wish, regionW, wSize + 'px ' + ff); }
   S.w = wSize;
   const total = fixedH + wLines.length * lh;
+  const wFont = wSize + 'px ' + ff;
   let yTop;
   if (o.place === 'bottom') yTop = Math.max(20, H - 26 - total);
   else yTop = Math.max(20, (H - total) / 2);
@@ -1800,13 +1799,17 @@ const covHdr = document.getElementById('covHeader');
 if (covHdr) covHdr.addEventListener('input', function () { state.covHeader = covHdr.value; COVER_CACHE.clear(); });
 const covChk = document.getElementById('covNameChk');
 if (covChk) covChk.addEventListener('change', function () { state.covName = covChk.checked; COVER_CACHE.clear(); });
-const covHVal = document.getElementById('covH-val'), covNVal = document.getElementById('covN-val');
-const setCovH = function (p) { state.covHSize = Math.min(200, Math.max(50, Math.round(p / 5) * 5)); if (covHVal) covHVal.textContent = state.covHSize + '%'; COVER_CACHE.clear(); };
-const setCovN = function (p) { state.covNSize = Math.min(200, Math.max(50, Math.round(p / 5) * 5)); if (covNVal) covNVal.textContent = state.covNSize + '%'; COVER_CACHE.clear(); };
-document.getElementById('covH-dn').addEventListener('click', function () { setCovH(state.covHSize - 5); });
-document.getElementById('covH-up').addEventListener('click', function () { setCovH(state.covHSize + 5); });
-document.getElementById('covN-dn').addEventListener('click', function () { setCovN(state.covNSize - 5); });
-document.getElementById('covN-up').addEventListener('click', function () { setCovN(state.covNSize + 5); });
+function covStep(which, dir) {
+  const k = which === 'hs' ? 'covHSize' : 'covNSize';
+  let v = Math.min(200, Math.max(50, (state[k] || 100) + dir * 5));
+  state[k] = v; COVER_CACHE.clear();
+  const el = document.getElementById(which === 'hs' ? 'covHS-val' : 'covNS-val');
+  if (el) el.textContent = v + ' %';
+}
+[['covHS-dn', 'hs', -1], ['covHS-up', 'hs', 1], ['covNS-dn', 'ns', -1], ['covNS-up', 'ns', 1]].forEach(function (s) {
+  const el = document.getElementById(s[0]);
+  if (el) el.addEventListener('click', function () { covStep(s[1], s[2]); });
+});
 // --- Лента фонов с миниатюрами + свой фон ---
 const bgstrip = document.getElementById('bgstrip');
 const bgfile = document.getElementById('bgfile');
@@ -2377,8 +2380,8 @@ function applySharedState() {
   const pfv = document.getElementById('ptf-val'); if (pfv) pfv.textContent = state.ptF + ' pt';
   const covHdrEl = document.getElementById('covHeader'); if (covHdrEl) covHdrEl.value = state.covHeader || '';
   const covChkEl = document.getElementById('covNameChk'); if (covChkEl) covChkEl.checked = state.covName !== false;
-  const covHVEl = document.getElementById('covH-val'); if (covHVEl) covHVEl.textContent = (state.covHSize || 100) + '%';
-  const covNVEl = document.getElementById('covN-val'); if (covNVEl) covNVEl.textContent = (state.covNSize || 100) + '%';
+  const covHSEl = document.getElementById('covHS-val'); if (covHSEl) covHSEl.textContent = (state.covHSize || 100) + ' %';
+  const covNSEl = document.getElementById('covNS-val'); if (covNSEl) covNSEl.textContent = (state.covNSize || 100) + ' %';
   COVER_CACHE.clear();
   const syncRow = function (id, val) {
     const el = document.getElementById(id);
@@ -2619,7 +2622,7 @@ applySharedState();
   if (!isView) return;
   const css = document.createElement('style');
   css.textContent = 'body{background:#1a140f!important;margin:0!important;min-height:100vh!important;display:flex!important;align-items:center!important;justify-content:center!important;flex-direction:column!important;gap:10px!important}' +
-    '.panel,.strip-host,.status,.bgstrip,.optgrp,.cardwrap-note,h1,.sub{display:none!important}' +
+    '.panel,.strip-host,.status,.bgstrip,.optgrp,.cardwrap-note,h1,.sub,#gen{display:none!important}' +
     '.layout{max-width:none!important;width:100%!important;padding:0!important}' +
     '.rightcol{width:100%!important;display:flex!important;align-items:center!important;justify-content:center!important}' +
     '.card{width:min(92vw,860px)!important;margin:0!important;position:relative!important}';
@@ -2640,17 +2643,15 @@ applySharedState();
     b.addEventListener('mouseleave', function () { b.style.background = 'rgba(247,201,72,.08)'; });
     return b;
   };
+  const cr = mkBtn('Создать свою');
+  cr.addEventListener('click', function () { location.href = location.href.split('#')[0].split('?')[0]; });
   const jp = mkBtn('Скачать JPEG');
   jp.addEventListener('click', function () { const b = document.getElementById('jpg'); if (b) { b.disabled = false; b.click(); } });
   const gf = mkBtn('Скачать GIF');
   gf.addEventListener('click', function () { const b = document.getElementById('gif'); if (b) b.click(); });
   bar.appendChild(jp); bar.appendChild(gf);
-  const cr = document.createElement('button');
-  cr.type = 'button';
-  cr.style.cssText = "flex-basis:100%;max-width:560px;margin:8px auto 0;font:700 17px/1.2 'PT Sans',Arial,sans-serif;padding:16px 20px;border-radius:12px;cursor:pointer;border:none;background:#f7c948;color:#20242e;box-shadow:0 6px 18px rgba(0,0,0,.4)";
-  cr.textContent = 'Создать свою';
-  cr.addEventListener('click', function () { location.href = location.href.split('#')[0].split('?')[0]; });
-  cr.addEventListener('mouseenter', function () { cr.style.background = '#ffe07a'; });
+  cr.style.cssText = "width:min(92vw,860px);flex-basis:100%;text-align:center;font:700 17px/1.2 'PT Sans',Arial,sans-serif;padding:16px 20px;border-radius:12px;cursor:pointer;border:none;background:#f7c948;color:#20242e";
+  cr.addEventListener('mouseenter', function () { cr.style.background = '#fbd566'; });
   cr.addEventListener('mouseleave', function () { cr.style.background = '#f7c948'; });
   bar.appendChild(cr);
   document.body.appendChild(bar);
