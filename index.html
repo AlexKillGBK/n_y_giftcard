@@ -37,7 +37,7 @@
   .optbtns button.icn { display: flex; align-items: center; justify-content: center; padding: 8px 2px; overflow: visible; }
   .optbtns button.icn svg { width: 26px; height: 20px; display: block; }
   .ptrow { align-items: center; }
-  .ptrow #pt-val { flex: 1; text-align: center; font-weight: bold; font-size: 15px; color: #f5f2ea; padding: 9px 2px; white-space: nowrap; }
+  .ptrow .ptval { flex: 1; text-align: center; font-weight: bold; font-size: 15px; color: #f5f2ea; padding: 9px 2px; white-space: nowrap; }
   .ptrow button { flex: 0 0 44px; }
   label { display: flex; flex-direction: column; gap: 5px; font-size: 13px; color: #aeb6c8; }
   input, select, textarea { background: #12172a; border: 1px solid rgba(255, 255, 255, .14); border-radius: 9px; color: #f5f2ea; padding: 10px 12px; font-size: 16px; font-family: inherit; outline: none; }
@@ -58,6 +58,8 @@
   .actions { display: flex; gap: 10px; flex-wrap: wrap; }
   .actions button { flex: 1 1 160px; padding: 12px 10px; border-radius: 10px; font-size: 15px; border: none; }
   .b-main { background: #f7c948; color: #20242e; font-weight: bold; }
+#gen { display: block; width: min(680px, 100%); margin: 12px auto 0; padding: 14px 12px; border: none; border-radius: 10px; font-size: 16px; font-family: inherit; cursor: pointer; box-shadow: 0 6px 18px rgba(0,0,0,.4); }
+#gen:active { transform: scale(.99); }
   .b-jpg { background: #2b3550; color: #f5f2ea; border: 1px solid rgba(255, 255, 255, .14) !important; }
   .b-gif { background: #3a2b50; color: #f5f2ea; border: 1px solid rgba(255, 255, 255, .14) !important; }
   button:disabled { opacity: .55; cursor: default; }
@@ -165,7 +167,7 @@
 <div class="layout">
 <div class="rightcol">
 <div class="card"><div id="dimlayer"></div><canvas id="card" width="800" height="560"></canvas></div>
-<div class="strip-host" id="strip-host"></div><button type="button" class="b-main" id="gen" style="display:block;width:calc(100% - 16px);margin:12px auto 0">Составить поздравление</button>
+<div class="strip-host" id="strip-host"></div><button type="button" class="b-main" id="gen">Составить поздравление</button>
 </div>
 <div class="panel">
   <div class="status" id="status">Из набора: нажмите «Составить», чтобы собрать поздравление из заготовок</div>
@@ -187,10 +189,17 @@
   </div>
   <div class="opts">
     
-    <div class="optgrp"><div class="optname">Размер шрифта:</div><div class="optbtns ptrow">
-      <button type="button" id="pt-dn" class="icn" aria-label="Уменьшить размер"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span id="pt-val">18 pt</span><button type="button" id="pt-up" class="icn" aria-label="Увеличить размер"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-    </div></div>
-    <div class="optgrp"><div class="optname">Размер заголовка:</div><div class="optbtns ptrow"><button type="button" id="pth-dn" class="icn" aria-label="Уменьшить размер"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span id="pth-val">18 pt</span><button type="button" id="pth-up" class="icn" aria-label="Увеличить размер"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div><div class="optgrp"><div class="optname">Размер подписи:</div><div class="optbtns ptrow"><button type="button" id="ptf-dn" class="icn" aria-label="Уменьшить размер"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span id="ptf-val">18 pt</span><button type="button" id="ptf-up" class="icn" aria-label="Увеличить размер"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div><div class="optgrp"><div class="optname">Шрифт</div><div class="optbtns">
+    <div class="optgrp">
+    <div class="optname">Размер заголовка</div><div class="optbtns ptrow">
+      <button type="button" id="pth-dn" class="icn" aria-label="Уменьшить размер"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span id="pth-val" class="ptval">18 pt</span><button type="button" id="pth-up" class="icn" aria-label="Увеличить размер"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </div>
+    <div class="optname">Размер текста</div><div class="optbtns ptrow">
+      <button type="button" id="pt-dn" class="icn" aria-label="Уменьшить размер"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span id="pt-val" class="ptval">18 pt</span><button type="button" id="pt-up" class="icn" aria-label="Увеличить размер"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </div>
+    <div class="optname">Размер подписи</div><div class="optbtns ptrow">
+      <button type="button" id="ptf-dn" class="icn" aria-label="Уменьшить размер"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span id="ptf-val" class="ptval">18 pt</span><button type="button" id="ptf-up" class="icn" aria-label="Увеличить размер"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </div>
+  </div><div class="optgrp"><div class="optname">Шрифт</div><div class="optbtns">
       <button type="button" id="fnt-classic" class="active" title="Классический" style="font-family:Georgia,'Times New Roman',serif">Аа</button><button type="button" id="fnt-script" title="Рукописный" style="font-family:'Marck Script','Segoe Script',cursive;font-size:17px">Аа</button><button type="button" id="fnt-caveat" title="Каллиграфия" style="font-family:'Caveat','Segoe Script',cursive;font-size:19px">Аа</button><button type="button" id="fnt-neucha" title="Небрежный" style="font-family:'Neucha','Comic Sans MS',cursive;font-size:16px">Аа</button><button type="button" id="fnt-bad" title="Изящный" style="font-family:'Bad Script','Marck Script',cursive;font-size:17px">Аа</button><button type="button" id="fnt-modern" title="Современный" style="font-family:'PT Sans',Arial,sans-serif">Аа</button>
     </div></div>
     <div class="optgrp"><div class="optname">Расположение</div><div class="optbtns">
@@ -828,6 +837,7 @@ function layoutTexts(ctx, L, o) {
   while (wLines.length * lh > H - 40 - fixedH && wSize > wMin) { wSize -= 2; wLines = wrapLines(ctx, L.wish, regionW, wSize + 'px ' + ff); }
   S.w = wSize;
   const total = fixedH + wLines.length * lh;
+  const wFont = wSize + 'px ' + ff;
   let yTop;
   if (o.place === 'bottom') yTop = Math.max(20, H - 26 - total);
   else yTop = Math.max(20, (H - total) / 2);
