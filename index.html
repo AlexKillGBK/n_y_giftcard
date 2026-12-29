@@ -1,14 +1,6 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<script>(function(){try{var p=location.search+' '+location.hash;var sp=decodeURIComponent((location.search.match(/[?&]tgWebAppStartParam=([^&]+)/)||[])[1]||'');if(/(^|[?#\s])(?:v|s|t)=[A-Za-z0-9._%-]/.test(p+' '+sp))document.documentElement.className+=' viewmode';}catch(e){}})();</script>
-<style>
-.viewmode body{background:#1a140f!important;margin:0!important;min-height:100vh!important;display:flex!important;align-items:center!important;justify-content:center!important;flex-direction:column!important;gap:10px!important}
-.viewmode h1,.viewmode .sub,.viewmode .panel,.viewmode .strip-host,.viewmode .bgstrip,.viewmode .status{display:none!important}
-.viewmode .layout{max-width:none!important;width:100%!important;padding:0!important}
-.viewmode .rightcol{width:100%!important;display:flex!important;align-items:center!important;justify-content:center!important}
-.viewmode .card{width:min(92vw,860px)!important;margin:0!important;position:relative!important}
-</style>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Новогодняя открытка</title>
@@ -179,8 +171,14 @@
   <div class="status" id="status">Из набора: нажмите «Составить», чтобы собрать поздравление из заготовок</div>
   <div class="row">
     <label>Кому<input id="name" placeholder="Имя поздравляемого" maxlength="40"></label>
-    <label>От кого (необязательно)<input id="from" placeholder="Ваше имя" maxlength="40"></label>
-    <label id="customwrap" style="display:none">Свой текст (необязательно)<textarea id="custom" placeholder="Напишите своё поздравление — оно перекроет автогенерацию"></textarea></label>
+  </div>
+  <div class="optgrp" id="textSect" style="margin-top:10px">
+    <button type="button" id="textToggle" aria-expanded="false" style="width:100%;text-align:left;background:rgba(247,201,72,.06);border:1px dashed rgba(247,201,72,.45);border-radius:10px;padding:10px 14px;color:#f7c948;font:600 14px/1.3 'PT Sans',Arial,sans-serif;cursor:pointer">Текст открытки. Разверните для редактирования</button>
+    <div id="textFields" style="display:none;margin-top:10px">
+      <label>Заголовок<input id="cheader" placeholder="Например: Волшебства в Новом году, {n}!" maxlength="120"></label>
+      <label>Основной текст<textarea id="custom" placeholder="Напишите своё поздравление — оно перекроет автогенерацию"></textarea></label>
+      <label>Подпись<input id="from" placeholder="Ваше имя" maxlength="40"></label>
+    </div>
   </div>
   <div class="row modes">
     <button type="button" id="md-deck" class="active">Из набора</button>
@@ -248,7 +246,7 @@
     <button type="button" class="b-jpg" id="verse">В стихах</button>
     <button type="button" class="b-jpg" id="dlBtn">Скачать</button><button type="button" class="b-jpg" id="shareTg">Поделиться</button>
 <div class="modal" id="dlModal" hidden><div class="mbox"><div class="mtitle">Скачать открытку</div><div class="dlrow"><button type="button" class="b-jpg" id="jpg">JPEG</button><button type="button" class="b-gif" id="gif">GIF</button><button type="button" class="b-jpg" id="cardSite">HTML</button></div><button type="button" class="mclose" id="dlClose">Закрыть</button></div></div>
-<div class="modal" id="shModal" hidden><div class="mbox"><div class="mtitle">Поделиться открыткой</div><div class="shrow"><button type="button" class="shbtn" id="sTg"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M21.9 4.4c.2-1-.7-1.8-1.6-1.4L2.7 9.9c-1 .4-1 1.8.1 2.1l4.4 1.4 1.7 5.3c.3.9 1.4 1.1 2 .4l2.5-2.6 4.5 3.3c.9.6 2.1.2 2.3-.9l1.7-14.5zM9.2 13.1l8.8-5.6c.2-.1.4.2.2.3l-7.3 6.6-.3 3-1.4-4.3z"/></svg>Telegram</button><button type="button" class="shbtn" id="sWa"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.5 14.1c-.2.7-1.3 1.3-1.9 1.4-.5.1-1.1.1-1.8-.1-.4-.1-1-.3-1.7-.6-2.9-1.3-4.8-4.2-5-4.4-.1-.2-1.2-1.6-1.2-3.1 0-1.5.8-2.2 1-2.5.3-.3.6-.4.8-.4h.6c.2 0 .4 0 .7.5.2.6.8 2 .9 2.1.1.2.1.4 0 .6l-.4.6c-.1.2-.3.4-.1.7.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.4 2.4 1.5.3.2.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2 1c.3.1.5.2.6.3.1.2.1.9-.1 1.6z"/></svg>WhatsApp</button><button type="button" class="shbtn" id="sVk"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M13 18.4c-6.2 0-9.7-4.2-9.9-11.2h3.1c.1 5.2 2.4 7.4 4.2 7.9V7.2h2.9v4.4c1.8-.2 3.6-2.2 4.2-4.4h2.9c-.5 2.7-2.5 4.8-3.8 5.6 1.3.7 3.6 2.5 4.4 5.6h-3.2c-.6-2-2.3-3.5-4.5-3.8v3.8h-.3z"/></svg>ВКонтакте</button><button type="button" class="shbtn" id="sMax"><svg viewBox="0 0 24 24" width="22" height="22" fill="#fff" aria-hidden="true"><path fill-rule="evenodd" d="M12 3a8 8 0 1 0 0 16 8 8 0 0 0 0-16Zm0 4.1a3.9 3.9 0 1 1 0 7.8 3.9 3.9 0 0 1 0-7.8Z"/><path d="M4.39 13.47 3.2 19.8l6.33-1.19Z"/></svg>MAX</button><button type="button" class="shbtn" id="sCopy">Копировать ссылку</button></div><button type="button" class="mclose" id="shClose">Закрыть</button></div></div>
+<div class="modal" id="shModal" hidden><div class="mbox"><div class="mtitle">Поделиться открыткой</div><div class="shrow"><button type="button" class="shbtn" id="sTg"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M21.9 4.4c.2-1-.7-1.8-1.6-1.4L2.7 9.9c-1 .4-1 1.8.1 2.1l4.4 1.4 1.7 5.3c.3.9 1.4 1.1 2 .4l2.5-2.6 4.5 3.3c.9.6 2.1.2 2.3-.9l1.7-14.5zM9.2 13.1l8.8-5.6c.2-.1.4.2.2.3l-7.3 6.6-.3 3-1.4-4.3z"/></svg>Telegram</button><button type="button" class="shbtn" id="sWa"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.5 14.1c-.2.7-1.3 1.3-1.9 1.4-.5.1-1.1.1-1.8-.1-.4-.1-1-.3-1.7-.6-2.9-1.3-4.8-4.2-5-4.4-.1-.2-1.2-1.6-1.2-3.1 0-1.5.8-2.2 1-2.5.3-.3.6-.4.8-.4h.6c.2 0 .4 0 .7.5.2.6.8 2 .9 2.1.1.2.1.4 0 .6l-.4.6c-.1.2-.3.4-.1.7.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.4 2.4 1.5.3.2.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2 1c.3.1.5.2.6.3.1.2.1.9-.1 1.6z"/></svg>WhatsApp</button><button type="button" class="shbtn" id="sVk"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M13 18.4c-6.2 0-9.7-4.2-9.9-11.2h3.1c.1 5.2 2.4 7.4 4.2 7.9V7.2h2.9v4.4c1.8-.2 3.6-2.2 4.2-4.4h2.9c-.5 2.7-2.5 4.8-3.8 5.6 1.3.7 3.6 2.5 4.4 5.6h-3.2c-.6-2-2.3-3.5-4.5-3.8v3.8h-.3z"/></svg>ВКонтакте</button><button type="button" class="shbtn" id="sMax"><svg viewBox="0 0 24 24" width="22" height="22" fill="#fff" aria-hidden="true"><path fill-rule="evenodd" d="M12 3a8 8 0 1 0 0 16 8 8 0 0 0 0-16Zm0 4.1a3.9 3.9 0 1 1 0 7.8 3.9 3.9 0 0 1 0-7.8Z"/><path d="M4.39 13.47 3.2 19.8l6.33-1.19Z"/></svg>MAX</button></div><button type="button" class="mclose" id="shClose">Закрыть</button></div></div>
   </div>
   </div>
 </div>
@@ -331,7 +329,7 @@ const FINALS = [
   'С новым счастьем!',
   'Пусть год принесёт удачу!'
 ];
-const state = { name: '', from: '', custom: '', effects: { snow: true, fireworks: false, sparklers: false, garland: false }, bg: 0, hi: -1, wi: -1, fi: -1, vi: -1, pt: 18, font: 'classic', place: 'bottom', align: 'left', diag: false, mode: 'prose', snowN: 130, snowV: 1, snowA: 0, fwN: 14, spkN: 4, spkS: 1, garN: 10, garV: 1, garCount: 3, garShape: 'round', garCol: 'multi', garSide: 'both', port: false, cover: false, coverT: 1, coverBg: 0, cs: 1, cst: 0, oFx: 'sparks', cfont: 'classic' };
+const state = { name: '', from: '', custom: '', customHeader: '', effects: { snow: true, fireworks: false, sparklers: false, garland: false }, bg: 0, hi: -1, wi: -1, fi: -1, vi: -1, pt: 18, font: 'classic', place: 'bottom', align: 'left', diag: false, mode: 'prose', snowN: 130, snowV: 1, snowA: 0, fwN: 14, spkN: 4, spkS: 1, garN: 10, garV: 1, garCount: 3, garShape: 'round', garCol: 'multi', garSide: 'both', port: false, cover: false, coverT: 1, coverBg: 0, cs: 1, cst: 0, oFx: 'sparks', cfont: 'classic' };
 const DEFAULTS = JSON.parse(JSON.stringify(state));
 const decks = {};
 function makeDeck(n) {
@@ -352,12 +350,12 @@ function buildLayout(keep) {
     else state.wi = pickDeck('w', WISHES);
   }
   const L = {
-    header: HEADERS[state.hi].split('{n}').join(name),
+    header: (state.customHeader || '').trim() ? state.customHeader.trim().split('{n}').join(name) : HEADERS[state.hi].split('{n}').join(name),
     wish: corpus()[state.mode === 'verse' ? state.vi : state.wi].split('{n}').join(name),
     fin: FINALS[state.fi],
     from: state.from.trim()
   };
-  if ((state.genMode === 'manual' || state.genMode === 'ai') && state.custom.trim()) L.wish = state.custom.trim();
+  if (state.custom.trim()) L.wish = state.custom.trim();
   return L;
 }
 function opts() { return { pt: state.pt, font: state.font, place: state.place, align: state.align, diag: state.diag, cover: state.cover, coverT: state.coverT, cz: 1, ccx: GIF_W * 1.5 }; }
@@ -474,9 +472,18 @@ function coverBitmap(W, H) {
     x.fillText(state.name.trim(), W / 2, H * 0.54);
   }
   x.shadowBlur = 0;
-  x.font = Math.round(H * 0.034) + 'px ' + ff;
-  x.fillStyle = '#cfd4dd';
-  x.fillText(String(new Date().getFullYear() + 1), W / 2, H * 0.68);
+  const yr = String(new Date().getFullYear() + 1);
+  let ys = Math.round(H * 0.055);
+  x.font = ys + 'px ' + ff;
+  while (x.measureText(yr).width > maxW && ys > 12) { ys -= 2; x.font = ys + 'px ' + ff; }
+  const yw = x.measureText(yr).width, ypad = Math.round(H * 0.016), yb = H * 0.68;
+  x.fillStyle = 'rgba(8,10,16,0.55)';
+  x.beginPath();
+  if (x.roundRect) x.roundRect(W / 2 - yw / 2 - ypad, yb - ys * 1.06, yw + ypad * 2, ys * 1.42, ys * 0.3);
+  else x.rect(W / 2 - yw / 2 - ypad, yb - ys * 1.06, yw + ypad * 2, ys * 1.42);
+  x.fill();
+  x.fillStyle = '#f4ecdc';
+  x.fillText(yr, W / 2, yb);
   const csty = COVSTYLES[state.cst || 0] || COVSTYLES[0];
   x.strokeStyle = csty.a; x.lineWidth = csty.aw; x.strokeRect(csty.off, csty.off, W - csty.off * 2, H - csty.off * 2);
   if (csty.b) { x.strokeStyle = csty.b; x.lineWidth = csty.bw; x.strokeRect(csty.off2, csty.off2, W - csty.off2 * 2, H - csty.off2 * 2); }
@@ -1631,14 +1638,16 @@ const fromInput = document.getElementById('from');
 const customEl = document.getElementById('custom');
 function syncFields() {
   const name = state.name.trim() || 'Друг';
-  L.header = HEADERS[state.hi].split('{n}').join(name);
+  L.header = (state.customHeader || '').trim() ? state.customHeader.trim().split('{n}').join(name) : HEADERS[state.hi].split('{n}').join(name);
   L.from = state.from.trim();
-  if ((state.genMode === 'manual' || state.genMode === 'ai') && state.custom.trim()) L.wish = state.custom.trim();
+  if (state.custom.trim()) L.wish = state.custom.trim();
   else L.wish = corpus()[state.mode === 'verse' ? state.vi : state.wi].split('{n}').join(name);
 }
 nameInput.addEventListener('input', function () { state.name = nameInput.value; syncFields(); });
 fromInput.addEventListener('input', function () { state.from = fromInput.value; syncFields(); });
 customEl.addEventListener('input', function () { state.custom = customEl.value; syncFields(); });
+const cheaderEl = document.getElementById('cheader');
+cheaderEl.addEventListener('input', function () { state.customHeader = cheaderEl.value; syncFields(); });
 function deckGenerate() {
   if (state.custom.trim()) {
     state.hi = pickDeck('h', HEADERS); state.fi = pickDeck('f', FINALS);
@@ -2052,12 +2061,15 @@ function aiGenerate() {
 
 // --- Режим генерации: кнопки ---
 const modeBtns = { deck: document.getElementById('md-deck'), ai: document.getElementById('md-ai'), manual: document.getElementById('md-manual') };
-const customWrap = document.getElementById('customwrap');
 state.genMode = 'deck';
 function setMode(m) {
   state.genMode = m;
   for (const k in modeBtns) modeBtns[k].classList.toggle('active', k === m);
-  customWrap.style.display = (m === 'manual') ? '' : 'none';
+  const tT = document.getElementById('textToggle'), tF = document.getElementById('textFields');
+  if (tT && tF) {
+    if (m === 'manual') { tT.style.display = 'none'; tF.style.display = ''; }
+    else { tT.style.display = ''; tF.style.display = 'none'; }
+  }
   if (m === 'manual') {
     if (lastAiText && !customEl.value.trim()) { customEl.value = lastAiText; state.custom = lastAiText; }
     statusEl.textContent = '';
@@ -2068,6 +2080,14 @@ function setMode(m) {
   } else statusEl.textContent = '';
 }
 for (const k in modeBtns) modeBtns[k].addEventListener('click', function () { setMode(k); });
+const textToggle = document.getElementById('textToggle');
+if (textToggle) textToggle.addEventListener('click', function () {
+  const f = document.getElementById('textFields');
+  const open = f.style.display !== 'none';
+  f.style.display = open ? 'none' : '';
+  this.setAttribute('aria-expanded', String(!open));
+  this.textContent = open ? 'Текст открытки. Разверните для редактирования' : 'Текст открытки. Сверните';
+});
 setMode('deck');
 
 // === Экспорт открытки отдельным интерактивным файлом ===
@@ -2174,7 +2194,7 @@ function b64d(str) {
   while (t.length % 4) t += '=';
   return decodeURIComponent(escape(atob(t)));
 }
-const SHARE_KEYS = ['name', 'from', 'custom', 'bg', 'hi', 'wi', 'fi', 'vi', 'pt', 'font', 'place', 'align', 'diag', 'mode', 'genMode',
+const SHARE_KEYS = ['name', 'from', 'custom', 'customHeader', 'bg', 'hi', 'wi', 'fi', 'vi', 'pt', 'font', 'place', 'align', 'diag', 'mode', 'genMode',
   'snowN', 'snowV', 'snowA', 'fwN', 'spkN', 'spkS', 'garN', 'garV', 'garCount', 'garShape', 'garCol', 'garSide',
   'cover', 'coverT', 'coverBg', 'cs', 'cst', 'oFx', 'cfont'];
 
@@ -2182,7 +2202,7 @@ function packCompactState() {
   try {
     const nm = (state.name || '').trim();
     const fm = (state.from || '').trim();
-    if ((state.custom || '').trim() || nm.length > 30 || fm.length > 20) return null;
+    if ((state.custom || '').trim() || (state.customHeader || '').trim() || nm.length > 30 || fm.length > 20) return null;
     const b36 = function (n) { return n < 0 ? 'z' : n.toString(36); };
     const FONTS = ['classic', 'script', 'caveat', 'neucha', 'bad', 'modern'];
     const F = [
@@ -2261,23 +2281,8 @@ function unpackCompact(s) {
     return d;
   } catch (e) { return null; }
 }
-function linkViewMode() {
-  try {
-    const wapp = window.Telegram && window.Telegram.WebApp;
-    const sp0 = (wapp && wapp.initDataUnsafe && wapp.initDataUnsafe.start_param) ||
-      decodeURIComponent((location.search.match(/[?&]tgWebAppStartParam=([^&]+)/) || [])[1] || '');
-    return /(^|[?&])(?:v|s|t)=[A-Za-z0-9._%-]/.test(sp0 || '') ||
-      /(^|[?&#])(?:v|s|t)=[A-Za-z0-9._%-]/.test(location.search + ' ' + location.hash);
-  } catch (e) { return false; }
-}
-const IS_VIEW = linkViewMode();
-function setExTitle(msg) {
-  const t = document.getElementById('exTitle');
-  if (t && msg) t.textContent = msg;
-}
 function applySharedState() {
-  if (window.__applied) return;
-  window.__applied = true;
+  if (document.getElementById('exBar')) return;
   let m = null;
   try {
     const wapp = window.Telegram && window.Telegram.WebApp;
@@ -2286,38 +2291,11 @@ function applySharedState() {
     if (sp) m = String(sp).match(/[?&]v=([A-Za-z0-9.\-_]+)/);
   } catch (e) {}
   if (!m) m = location.hash.match(/#(?:s|v)=([A-Za-z0-9.\-_]+)/) || location.search.match(/[?&](?:s|v)=([A-Za-z0-9.\-_]+)/);
-  if (!m) {
-    const tok = (location.search.match(/[?&]t=([A-Za-z0-9]{1,64})/) || [])[1] ||
-      (((window.Telegram && Telegram.WebApp && Telegram.WebApp.initDataUnsafe && Telegram.WebApp.initDataUnsafe.start_param) || '').match(/t=([A-Za-z0-9]{1,64})/) || [])[1];
-    if (!tok) return;
-    if (IS_VIEW) setExTitle('Загружаю открытку…');
-    else if (typeof statusEl !== 'undefined' && statusEl) statusEl.textContent = 'Загружаю открытку из ссылки…';
-    fetch(SHARE_API.replace(/\/share\/[^/?#]*$/, '/card/') + tok)
-      .then(function (r) { return r.text().then(function (t) { return { ok: r.ok, text: t }; }); })
-      .then(function (res) {
-        let data = null;
-        try { data = JSON.parse(res.text); } catch (e) {}
-        let payload = (data && data.v) ? String(data.v) : '';
-        if (!payload && data && data.card) {
-          const c = (typeof data.card === 'string') ? (function () { try { return JSON.parse(data.card); } catch (e) { return null; } })() : data.card;
-          if (c && typeof c === 'object') payload = b64e(JSON.stringify(c));
-        }
-        if (payload) { location.replace(location.pathname + '?v=' + payload); return; }
-        if (IS_VIEW) setExTitle('Открытка по ссылке не найдена — нажмите «Создать свою»');
-        else if (typeof statusEl !== 'undefined' && statusEl) statusEl.textContent = 'Открытка по ссылке не найдена — соберите новую в редакторе';
-      })
-      .catch(function () {
-        if (IS_VIEW) setExTitle('Не удалось загрузить открытку — проверьте соединение и обновите страницу');
-        else if (typeof statusEl !== 'undefined' && statusEl) statusEl.textContent = 'Не удалось загрузить открытку из ссылки — проверьте соединение и обновите страницу';
-      });
-    return;
-  }
+  if (!m) return;
   let d = (m[1] && m[1][0] === 'k') ? unpackCompact(m[1]) : null;
   if (!d) { try { d = JSON.parse(b64d(m[1])); } catch (e) {} }
-  if (!d || typeof d !== 'object') {
-    if (IS_VIEW) setExTitle('Не удалось разобрать открытку — попросите отправителя прислать ссылку ещё раз');
-    return;
-  }
+  if (!d || typeof d !== 'object') return;
+  if (!d || typeof d !== 'object') return;
   SHARE_KEYS.forEach(function (k) {
     if (!(k in d)) return;
     if (k === 'genMode' && !document.getElementById('md-' + d[k])) return;
@@ -2331,6 +2309,8 @@ function applySharedState() {
   nameInput.value = state.name;
   fromInput.value = state.from;
   customEl.value = state.custom;
+  const chEl = document.getElementById('cheader');
+  if (chEl) chEl.value = state.customHeader || '';
   const pv = document.getElementById('pt-val');
   if (pv) pv.textContent = state.pt + ' pt';
   const syncRow = function (id, val) {
@@ -2388,8 +2368,7 @@ function applySharedState() {
     if (d.place) state.place = d.place;
     if (d.align) state.align = d.align;
   } catch (e) {}
-  if (IS_VIEW) setExTitle(state.name ? 'Открытка для ' + state.name : 'Вам отправили открытку');
-  else statusEl.textContent = 'Открытка из ссылки загружена — можно поправить и скачать';
+  statusEl.textContent = 'Открытка из ссылки загружена — можно поправить и скачать';
 }
 const sbTg = document.getElementById('shareTg');
 function buildShareLinks() {
@@ -2401,7 +2380,7 @@ function buildShareLinks() {
     pick[k] = state[k];
   });
   const eff = { snow: !!state.effects.snow, fireworks: !!state.effects.fireworks, sparklers: !!state.effects.sparklers, garland: !!state.effects.garland };
-  pick.effects = eff;
+  if (JSON.stringify(eff) !== JSON.stringify(DEFAULTS.effects)) pick.effects = eff;
   if (pick.bg !== undefined && (pick.bg >= BACKGROUNDS.length || pick.bg < 0)) pick.bg = 0;
   if (pick.coverBg !== undefined && (pick.coverBg >= BACKGROUNDS.length || pick.coverBg < 0)) pick.coverBg = 0;
   if (pick.cover !== undefined) { pick.coverT = pick.cover ? 0 : 1; pick.cs = pick.cover ? 0 : 1; }
@@ -2415,7 +2394,7 @@ function buildShareLinks() {
   const nm = (state.name || '').trim();
   const text = (nm ? 'Открытка для ' + nm : 'Новогодняя открытка') + ' — откройте по ссылке!';
   const link = 'https://t.me/share/url?url=' + encodeURIComponent(url) + '&text=' + encodeURIComponent(text);
-  return { url: url, text: text, tg: link, v: payload, pick: pick };
+  return { url: url, text: text, tg: link };
 }
 function openExternal(u) {
   const tg = window.Telegram && window.Telegram.WebApp;
@@ -2433,62 +2412,6 @@ if (sbTg) sbTg.addEventListener('click', function () {
   const sc = document.getElementById('shClose');
   if (sc) sc.addEventListener('click', cls);
   m.addEventListener('click', function (e) { if (e.target === m) cls(); });
-  let toastEl = null;
-  const showToast = function (msg) {
-    if (!toastEl) {
-      toastEl = document.createElement('div');
-      toastEl.style.cssText = 'position:fixed;left:50%;bottom:84px;transform:translateX(-50%);z-index:10000;background:#1d2333;color:#f4ecdc;border:1px solid rgba(247,201,72,.45);border-radius:12px;padding:10px 18px;font:14px/1.4 system-ui,Arial,Helvetica,sans-serif;box-shadow:0 8px 28px rgba(0,0,0,.45);opacity:0;transition:opacity .25s;pointer-events:none;max-width:88vw;text-align:center';
-      document.body.appendChild(toastEl);
-    }
-    toastEl.textContent = msg;
-    toastEl.style.opacity = '1';
-    clearTimeout(toastEl._t);
-    toastEl._t = setTimeout(function () { toastEl.style.opacity = '0'; }, 2600);
-  };
-  const copyText = function (txt, done) {
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(txt).then(done, function () { fallbackCopy(txt, done); });
-    } else fallbackCopy(txt, done);
-  };
-  const fallbackCopy = function (txt, done) {
-    const ta = document.createElement('textarea');
-    ta.value = txt;
-    ta.style.cssText = 'position:fixed;left:-9999px;top:0';
-    document.body.appendChild(ta);
-    ta.select();
-    let ok = false;
-    try { ok = document.execCommand('copy'); } catch (e) {}
-    document.body.removeChild(ta);
-    if (ok) done(); else showToast('Не удалось скопировать — скопируйте ссылку из адресной строки');
-  };
-  const scp = document.getElementById('sCopy');
-  if (scp) scp.addEventListener('click', function () {
-    const ls = buildShareLinks(); if (!ls) return;
-    const tg2 = window.Telegram && window.Telegram.WebApp;
-    const uid2 = (tg2 && tg2.initDataUnsafe && tg2.initDataUnsafe.user) ? tg2.initDataUnsafe.user.id : null;
-    const finish = function (link) { copyText(link, function () { showToast('Ссылка на открытку успешно скопирована'); }); };
-    if (typeof SHARE_API === 'string' && SHARE_API && SHARE_API.indexOf('vash-proekt') === -1) {
-      // просим бота короткую ссылку: конфиг уйдёт к нему, скопируется компактный ?t=
-      fetch(SHARE_API, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          to: (state.name || '').trim(), name: (state.name || '').trim(),
-          url: ls.url, v: ls.v || '',
-          card: JSON.stringify(ls.pick || window.__sharePick || {}),
-          uid: uid2, user_id: uid2,
-          initData: (tg2 && tg2.initData) || ''
-        })
-      }).then(function (r) { return r.text(); })
-        .then(function (t) {
-          let d = null; try { d = JSON.parse(t); } catch (e) {}
-          finish((d && d.url) ? d.url : ls.url);
-        })
-        .catch(function () { finish(ls.url); });
-      return;
-    }
-    finish(ls.url);
-  });
   const stg = document.getElementById('sTg');
   if (stg) stg.addEventListener('click', function () {
     const ls = buildShareLinks(); if (!ls) return;
@@ -2514,7 +2437,6 @@ if (sbTg) sbTg.addEventListener('click', function () {
         body: JSON.stringify({
           to: (state.name || '').trim(), name: (state.name || '').trim(),
           url: ls.url, uid: uid, user_id: uid,
-          v: ls.v || '',
           initData: (tg && tg.initData) || '',
           card: JSON.stringify(window.__sharePick || {})
         })
@@ -2615,17 +2537,30 @@ if (sbTg) sbTg.addEventListener('click', function () {
     rc.classList.toggle('glued', !en[0].isIntersecting);
   }, { threshold: 0 }).observe(st);
 })();
+applySharedState();
 (function initViewMode() {
-  const isView = (typeof IS_VIEW !== 'undefined') ? IS_VIEW : linkViewMode();
+  let spView = false;
+  try {
+    const wapp = window.Telegram && window.Telegram.WebApp;
+    const sp0 = (wapp && wapp.initDataUnsafe && wapp.initDataUnsafe.start_param) ||
+      decodeURIComponent((location.search.match(/[?&]tgWebAppStartParam=([^&]+)/) || [])[1] || '');
+    spView = /[?&]v=/.test(sp0 || '');
+  } catch (e) {}
+  const isView = spView || /[?&]v=/.test(location.search) || /#v=/.test(location.hash);
   if (!isView) return;
-  document.documentElement.classList.add('viewmode');
+  const css = document.createElement('style');
+  css.textContent = 'body{background:#1a140f!important;margin:0!important;min-height:100vh!important;display:flex!important;align-items:center!important;justify-content:center!important;flex-direction:column!important;gap:10px!important}' +
+    '.panel,.strip-host,.status,.bgstrip,.optgrp,.cardwrap-note,h1,.sub{display:none!important}' +
+    '.layout{max-width:none!important;width:100%!important;padding:0!important}' +
+    '.rightcol{width:100%!important;display:flex!important;align-items:center!important;justify-content:center!important}' +
+    '.card{width:min(92vw,860px)!important;margin:0!important;position:relative!important}';
+  document.head.appendChild(css);
   const bar = document.createElement('div');
   bar.id = 'exBar';
   bar.style.cssText = 'display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;padding:4px 12px 22px;width:100%';
   const title = document.createElement('div');
   title.style.cssText = "flex-basis:100%;text-align:center;font:600 22px/1.3 'PT Sans',Arial,sans-serif;color:#f7e9c6";
-  title.id = 'exTitle';
-  title.textContent = 'Загружаю открытку…';
+  title.textContent = 'Вам отправили открытку';
   bar.appendChild(title);
   const mkBtn = function (txt) {
     const b = document.createElement('button');
@@ -2643,10 +2578,40 @@ if (sbTg) sbTg.addEventListener('click', function () {
   const gf = mkBtn('Скачать GIF');
   gf.addEventListener('click', function () { const b = document.getElementById('gif'); if (b) b.click(); });
   bar.appendChild(cr); bar.appendChild(jp); bar.appendChild(gf);
+  const sect = document.createElement('div');
+  sect.style.cssText = 'flex-basis:100%;max-width:560px;margin:0 auto;text-align:left';
+  const tg = document.createElement('button');
+  tg.type = 'button';
+  tg.style.cssText = "width:100%;text-align:left;background:rgba(247,201,72,.06);border:1px dashed rgba(247,201,72,.45);border-radius:10px;padding:10px 14px;color:#f7c948;font:600 14px/1.3 'PT Sans',Arial,sans-serif;cursor:pointer";
+  tg.textContent = 'Текст открытки. Разверните для редактирования';
+  const flds = document.createElement('div');
+  flds.style.cssText = 'display:none;margin-top:10px';
+  const mkF = function (label, val, tag) {
+    const w = document.createElement('label');
+    w.style.cssText = "display:block;margin-bottom:8px;font:14px/1.4 'PT Sans',Arial,sans-serif;color:#cfd4dd";
+    w.textContent = label;
+    const el = document.createElement(tag);
+    el.style.cssText = "width:100%;box-sizing:border-box;margin-top:4px;background:#12172a;border:1px solid rgba(255,255,255,.14);border-radius:8px;padding:8px 10px;color:#f4ecdc;font:15px/1.4 'PT Sans',Arial,sans-serif";
+    el.value = val;
+    w.appendChild(el);
+    flds.appendChild(w);
+    return el;
+  };
+  const vH = mkF('Заголовок', L.header, 'input');
+  const vW = mkF('Основной текст', L.wish, 'textarea');
+  const vS = mkF('Подпись', L.from ? L.from.replace(/^— /, '') : '', 'input');
+  vH.addEventListener('input', function () { state.customHeader = vH.value; syncFields(); });
+  vW.addEventListener('input', function () { state.custom = vW.value; syncFields(); });
+  vS.addEventListener('input', function () { state.from = vS.value; syncFields(); });
+  tg.addEventListener('click', function () {
+    const open = flds.style.display !== 'none';
+    flds.style.display = open ? 'none' : '';
+    tg.textContent = open ? 'Текст открытки. Разверните для редактирования' : 'Текст открытки. Сверните';
+  });
+  sect.appendChild(tg); sect.appendChild(flds);
+  bar.appendChild(sect);
   document.body.appendChild(bar);
 })();
-
-applySharedState();
 document.getElementById('cardSite').addEventListener('click', function () {
   try {
     const blob = new Blob([buildExportHtml()], { type: 'text/html;charset=utf-8' });
