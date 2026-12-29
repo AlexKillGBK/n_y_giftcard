@@ -165,7 +165,7 @@
 <div class="layout">
 <div class="rightcol">
 <div class="card"><div id="dimlayer"></div><canvas id="card" width="800" height="560"></canvas></div>
-<div class="strip-host" id="strip-host"></div>
+<div class="strip-host" id="strip-host"></div><button type="button" class="b-main" id="gen" style="display:block;width:calc(100% - 16px);margin:12px auto 0">Составить поздравление</button>
 </div>
 <div class="panel">
   <div class="status" id="status">Из набора: нажмите «Составить», чтобы собрать поздравление из заготовок</div>
@@ -190,7 +190,7 @@
     <div class="optgrp"><div class="optname">Размер шрифта:</div><div class="optbtns ptrow">
       <button type="button" id="pt-dn" class="icn" aria-label="Уменьшить размер"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span id="pt-val">18 pt</span><button type="button" id="pt-up" class="icn" aria-label="Увеличить размер"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     </div></div>
-    <div class="optgrp"><div class="optname">Шрифт</div><div class="optbtns">
+    <div class="optgrp"><div class="optname">Размер заголовка:</div><div class="optbtns ptrow"><button type="button" id="pth-dn" class="icn" aria-label="Уменьшить размер"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span id="pth-val">18 pt</span><button type="button" id="pth-up" class="icn" aria-label="Увеличить размер"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div><div class="optgrp"><div class="optname">Размер подписи:</div><div class="optbtns ptrow"><button type="button" id="ptf-dn" class="icn" aria-label="Уменьшить размер"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span id="ptf-val">18 pt</span><button type="button" id="ptf-up" class="icn" aria-label="Увеличить размер"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div><div class="optgrp"><div class="optname">Шрифт</div><div class="optbtns">
       <button type="button" id="fnt-classic" class="active" title="Классический" style="font-family:Georgia,'Times New Roman',serif">Аа</button><button type="button" id="fnt-script" title="Рукописный" style="font-family:'Marck Script','Segoe Script',cursive;font-size:17px">Аа</button><button type="button" id="fnt-caveat" title="Каллиграфия" style="font-family:'Caveat','Segoe Script',cursive;font-size:19px">Аа</button><button type="button" id="fnt-neucha" title="Небрежный" style="font-family:'Neucha','Comic Sans MS',cursive;font-size:16px">Аа</button><button type="button" id="fnt-bad" title="Изящный" style="font-family:'Bad Script','Marck Script',cursive;font-size:17px">Аа</button><button type="button" id="fnt-modern" title="Современный" style="font-family:'PT Sans',Arial,sans-serif">Аа</button>
     </div></div>
     <div class="optgrp"><div class="optname">Расположение</div><div class="optbtns">
@@ -237,12 +237,11 @@
   </div>
     <div class="garopts" id="coveropts">
     <div class="optgrp"><div class="optname">Обложка-раскладушка</div><div class="optbtns"><button type="button" id="coverToggle">Включить обложку</button></div></div>
-    <div class="optgrp" id="coverBgGrp" style="display:none"><div class="optname">Фон обложки</div><div class="optbtns covrow" id="coverBg"></div></div><div class="optgrp" id="covStyleGrp" style="display:none"><div class="optname">Стиль обложки</div><div class="optbtns covrow flat" id="coverStyle"></div></div><div class="optgrp" id="covFontGrp" style="display:none"><div class="optname">Шрифт обложки</div><div class="optbtns covrow flat" id="coverFont"></div></div><div class="optgrp" id="oFxGrp" style="display:none"><div class="optname">Эффект открытия</div><div class="optbtns covrow flat" id="openFx"></div></div>
+    <div class="optgrp" id="coverBgGrp" style="display:none"><div class="optname">Фон обложки</div><div class="optbtns covrow" id="coverBg"></div></div><div class="optgrp" id="covStyleGrp" style="display:none"><div class="optname">Стиль обложки</div><div class="optbtns covrow flat" id="coverStyle"></div></div><div class="optgrp" id="covFontGrp" style="display:none"><div class="optname">Шрифт обложки</div><div class="optbtns covrow flat" id="coverFont"></div></div><div class="optgrp" id="covTextGrp" style="display:none"><button type="button" id="covToggle" aria-expanded="false" style="width:100%;text-align:left;background:rgba(247,201,72,.06);border:1px dashed rgba(247,201,72,.45);border-radius:10px;padding:10px 14px;color:#f7c948;font:600 14px/1.3 'PT Sans',Arial,sans-serif;cursor:pointer">Текст обложки. Разверните для редактирования</button><div id="covFields" style="display:none;margin-top:10px"><label>Заголовок обложки<input id="covHeader" placeholder="С Новым годом!" maxlength="80"></label><label style="display:flex;align-items:center;gap:8px;font:14px/1.4 'PT Sans',Arial,sans-serif;color:#cfd4dd;margin-top:8px"><input type="checkbox" id="covNameChk" checked> Показывать имя получателя</label><div style="display:flex;gap:10px;margin-top:10px"><label style="flex:1">Заголовок, %<input type="number" id="covHSize" min="50" max="200" step="5" value="100"></label><label style="flex:1">Имя, %<input type="number" id="covNSize" min="50" max="200" step="5" value="100"></label></div></div></div><div class="optgrp" id="oFxGrp" style="display:none"><div class="optname">Эффект открытия</div><div class="optbtns covrow flat" id="openFx"></div></div>
   </div>
 <div class="bgstrip" id="bgstrip"></div>
   <input type="file" id="bgfile" accept="image/*" style="display:none">
   <div class="actions">
-    <button type="button" class="b-main" id="gen">Составить поздравление</button>
     <button type="button" class="b-jpg" id="verse">В стихах</button>
     <button type="button" class="b-jpg" id="dlBtn">Скачать</button><button type="button" class="b-jpg" id="shareTg">Поделиться</button>
 <div class="modal" id="dlModal" hidden><div class="mbox"><div class="mtitle">Скачать открытку</div><div class="dlrow"><button type="button" class="b-jpg" id="jpg">JPEG</button><button type="button" class="b-gif" id="gif">GIF</button><button type="button" class="b-jpg" id="cardSite">HTML</button></div><button type="button" class="mclose" id="dlClose">Закрыть</button></div></div>
@@ -308,9 +307,10 @@ const FONTS = {
   bad: '"Bad Script", "Marck Script", "Segoe Script", cursive',
   modern: '"PT Sans", Arial, sans-serif'
 };
-function sizesFor(pt) {
-  pt = Math.min(24, Math.max(12, pt | 0));
-  return { h: Math.round(pt * 2.5), w: Math.round(pt * 1.5), f: Math.round(pt * 1.125), lh: Math.round(pt * 2.15), gh: Math.round(pt * 2.75) };
+function sizesFor(pt, ptH, ptW, ptF) {
+  const c = function (v, d) { return Math.min(24, Math.max(12, (v || d) | 0)); };
+  const h = c(ptH, pt), w = c(ptW, pt), f = c(ptF, pt);
+  return { h: Math.round(h * 2.5), w: Math.round(w * 1.5), f: Math.round(f * 1.125), lh: Math.round(w * 2.15), gh: Math.round(h * 2.75) };
 }
 function h32(n) {
   n = (n ^ 61) ^ (n >>> 16); n = (n + (n << 3)) | 0; n = n ^ (n >>> 4);
@@ -329,7 +329,7 @@ const FINALS = [
   'С новым счастьем!',
   'Пусть год принесёт удачу!'
 ];
-const state = { name: '', from: '', custom: '', customHeader: '', effects: { snow: true, fireworks: false, sparklers: false, garland: false }, bg: 0, hi: -1, wi: -1, fi: -1, vi: -1, pt: 18, font: 'classic', place: 'bottom', align: 'left', diag: false, mode: 'prose', snowN: 130, snowV: 1, snowA: 0, fwN: 14, spkN: 4, spkS: 1, garN: 10, garV: 1, garCount: 3, garShape: 'round', garCol: 'multi', garSide: 'both', port: false, cover: false, coverT: 1, coverBg: 0, cs: 1, cst: 0, oFx: 'sparks', cfont: 'classic' };
+const state = { name: '', from: '', custom: '', customHeader: '', ptH: 18, ptW: 18, ptF: 18, covHeader: '', covName: true, covHSize: 100, covNSize: 100, effects: { snow: true, fireworks: false, sparklers: false, garland: false }, bg: 0, hi: -1, wi: -1, fi: -1, vi: -1, pt: 18, font: 'classic', place: 'bottom', align: 'left', diag: false, mode: 'prose', snowN: 130, snowV: 1, snowA: 0, fwN: 14, spkN: 4, spkS: 1, garN: 10, garV: 1, garCount: 3, garShape: 'round', garCol: 'multi', garSide: 'both', port: false, cover: false, coverT: 1, coverBg: 0, cs: 1, cst: 0, oFx: 'sparks', cfont: 'classic' };
 const DEFAULTS = JSON.parse(JSON.stringify(state));
 const decks = {};
 function makeDeck(n) {
@@ -358,7 +358,7 @@ function buildLayout(keep) {
   if (state.custom.trim()) L.wish = state.custom.trim();
   return L;
 }
-function opts() { return { pt: state.pt, font: state.font, place: state.place, align: state.align, diag: state.diag, cover: state.cover, coverT: state.coverT, cz: 1, ccx: GIF_W * 1.5 }; }
+function opts() { return { pt: state.pt, ptH: state.ptH, ptW: state.ptW, ptF: state.ptF, font: state.font, place: state.place, align: state.align, diag: state.diag, cover: state.cover, coverT: state.coverT, cz: 1, ccx: GIF_W * 1.5 }; }
 function wrapLines(ctx, text, maxW, font) {
   ctx.font = font;
   const out = [];
@@ -367,9 +367,17 @@ function wrapLines(ctx, text, maxW, font) {
     const words = paras[p].split(' ');
     let cur = '';
     for (let i = 0; i < words.length; i++) {
-      const test = cur ? cur + ' ' + words[i] : words[i];
+      let w = words[i];
+      while (ctx.measureText(w).width > maxW && w.length > 1) {
+        let cut = w.length - 1;
+        while (cut > 1 && ctx.measureText(w.slice(0, cut)).width > maxW) cut--;
+        if (cur) { out.push(cur); cur = ''; }
+        out.push(w.slice(0, cut));
+        w = w.slice(cut);
+      }
+      const test = cur ? cur + ' ' + w : w;
       if (ctx.measureText(test).width <= maxW || !cur) cur = test;
-      else { out.push(cur); cur = words[i]; }
+      else { out.push(cur); cur = w; }
     }
     if (cur) out.push(cur);
   }
@@ -446,7 +454,7 @@ function coverEase(t) {
   return (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
 }
 function coverBitmap(W, H) {
-  const key = W + 'x' + H + '|' + state.coverBg + '|' + (state.cfont || state.font) + '|' + (state.cst || 0) + '|' + state.name.trim();
+  const key = W + 'x' + H + '|' + state.coverBg + '|' + (state.cfont || state.font) + '|' + (state.cst || 0) + '|' + state.name.trim() + '|' + (state.covHeader || '') + '|' + (state.covName ? 1 : 0) + '|' + (state.covHSize || 100) + '|' + (state.covNSize || 100);
   let c = COVER_CACHE.get(key);
   if (c) return c;
   c = document.createElement('canvas'); c.width = W; c.height = H;
@@ -460,12 +468,13 @@ function coverBitmap(W, H) {
   x.fillStyle = '#f7c948';
   const cst0 = COVSTYLES[state.cst || 0] || COVSTYLES[0];
   const maxW = Math.max(60, W - 2 * (cst0.off + 16));
-  let hs = Math.round(H * 0.08);
+  const covTitle = (state.covHeader || '').trim() || 'С Новым годом!';
+  let hs = Math.round(H * 0.08 * (state.covHSize || 100) / 100);
   x.font = 'italic ' + hs + 'px ' + ff;
-  while (x.measureText('С Новым годом!').width > maxW && hs > 14) { hs -= 2; x.font = 'italic ' + hs + 'px ' + ff; }
-  x.fillText('С Новым годом!', W / 2, H * 0.4);
-  if (state.name.trim()) {
-    let ns = Math.round(H * 0.06);
+  while (x.measureText(covTitle).width > maxW && hs > 14) { hs -= 2; x.font = 'italic ' + hs + 'px ' + ff; }
+  x.fillText(covTitle, W / 2, H * 0.4);
+  if (state.covName !== false && state.name.trim()) {
+    let ns = Math.round(H * 0.06 * (state.covNSize || 100) / 100);
     x.font = 'italic ' + ns + 'px ' + ff;
     while (x.measureText(state.name.trim()).width > maxW && ns > 12) { ns -= 2; x.font = 'italic ' + ns + 'px ' + ff; }
     x.fillStyle = '#f2eee4';
@@ -479,8 +488,8 @@ function coverBitmap(W, H) {
   const yw = x.measureText(yr).width, ypad = Math.round(H * 0.016), yb = H * 0.68;
   x.fillStyle = 'rgba(8,10,16,0.55)';
   x.beginPath();
-  if (x.roundRect) x.roundRect(W / 2 - yw / 2 - ypad, yb - ys * 1.06, yw + ypad * 2, ys * 1.42, ys * 0.3);
-  else x.rect(W / 2 - yw / 2 - ypad, yb - ys * 1.06, yw + ypad * 2, ys * 1.42);
+  if (x.roundRect) x.roundRect(W / 2 - yw / 2 - ypad, yb - ys * 0.53 - ypad, yw + ypad * 2, ys * 1.06 + ypad * 2, ys * 0.3);
+  else x.rect(W / 2 - yw / 2 - ypad, yb - ys * 0.53 - ypad, yw + ypad * 2, ys * 1.06 + ypad * 2);
   x.fill();
   x.fillStyle = '#f4ecdc';
   x.fillText(yr, W / 2, yb);
@@ -793,7 +802,7 @@ function drawCoverView(ctx, o, W, H, bgImg, L, t, rects) {
 let TEXT_BOX = null;
 function layoutTexts(ctx, L, o) {
   const W = GIF_W, H = GIF_H;
-  const S = sizesFor(o.pt);
+  const S = sizesFor(o.pt, o.ptH, o.ptW, o.ptF);
   const ff = FONTS[o.font];
   ctx.save();
   ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
@@ -811,10 +820,14 @@ function layoutTexts(ctx, L, o) {
   if (ctx.measureText(L.header).width > regionW) hLines = wrapLines(ctx, L.header, regionW, 'bold ' + S.h + 'px ' + ff);
   const hlh = Math.round(S.h * 1.12);
   const hEx = (hLines.length - 1) * hlh;
-  const wFont = S.w + 'px ' + ff;
-  const wLines = wrapLines(ctx, L.wish, regionW, wFont);
   const lh = S.lh, sigH = L.from ? S.lh + 6 : 0;
-  const total = S.gh + 12 + hLines.length * hlh + wLines.length * lh + 10 + S.f + sigH;
+  const fixedH = S.gh + 12 + hLines.length * hlh + 10 + S.f + sigH;
+  let wSize = S.w;
+  const wMin = Math.max(14, Math.round(S.w * 0.55));
+  let wLines = wrapLines(ctx, L.wish, regionW, wSize + 'px ' + ff);
+  while (wLines.length * lh > H - 40 - fixedH && wSize > wMin) { wSize -= 2; wLines = wrapLines(ctx, L.wish, regionW, wSize + 'px ' + ff); }
+  S.w = wSize;
+  const total = fixedH + wLines.length * lh;
   let yTop;
   if (o.place === 'bottom') yTop = Math.max(20, H - 26 - total);
   else yTop = Math.max(20, (H - total) / 2);
@@ -1630,6 +1643,8 @@ coverToggle.addEventListener('click', function () {
   if (csGrp) csGrp.style.display = state.cover ? '' : 'none';
   if (ofGrp) ofGrp.style.display = state.cover ? '' : 'none';
   if (cfGrp) cfGrp.style.display = state.cover ? '' : 'none';
+  const ctGrp = document.getElementById('covTextGrp');
+  if (ctGrp) ctGrp.style.display = state.cover ? '' : 'none';
   if (state.cover) { buildCoverBg(); buildCoverStyle(); buildCoverFont(); buildOpenFx(); }
   try { drawLive(lastT || 0); } catch (e) {}
 });
@@ -1642,6 +1657,14 @@ function syncFields() {
   L.from = state.from.trim();
   if (state.custom.trim()) L.wish = state.custom.trim();
   else L.wish = corpus()[state.mode === 'verse' ? state.vi : state.wi].split('{n}').join(name);
+  syncTextFields();
+}
+function syncTextFields() {
+  const ch = document.getElementById('cheader'), cu = document.getElementById('custom'), fr = document.getElementById('from');
+  if (!L || !L.header) return;
+  if (ch && document.activeElement !== ch) ch.value = (state.customHeader || '').trim() || L.header;
+  if (cu && document.activeElement !== cu) cu.value = (state.custom || '').trim() || L.wish;
+  if (fr && document.activeElement !== fr) fr.value = state.from || '';
 }
 nameInput.addEventListener('input', function () { state.name = nameInput.value; syncFields(); });
 fromInput.addEventListener('input', function () { state.from = fromInput.value; syncFields(); });
@@ -1659,6 +1682,7 @@ document.getElementById('gen').addEventListener('click', function () {
   if (state.genMode === 'deck') deckGenerate();
   else if (state.genMode === 'ai') aiGenerate();
   else statusEl.textContent = '';
+  syncTextFields();
 });
 
 nameInput.addEventListener('keydown', function (e) { if (e.key === 'Enter') L = buildLayout(); });
@@ -1752,6 +1776,29 @@ function setPt(p) { state.pt = Math.min(24, Math.max(12, p)); ptVal.textContent 
 document.getElementById('pt-dn').addEventListener('click', function () { setPt(state.pt - 2); });
 document.getElementById('pt-up').addEventListener('click', function () { setPt(state.pt + 2); });
 
+const pthVal = document.getElementById('pth-val');
+const setPtH = function (p) { state.ptH = Math.min(24, Math.max(12, p)); if (pthVal) pthVal.textContent = state.ptH + ' pt'; };
+document.getElementById('pth-dn').addEventListener('click', function () { setPtH(state.ptH - 2); });
+document.getElementById('pth-up').addEventListener('click', function () { setPtH(state.ptH + 2); });
+const ptfVal = document.getElementById('ptf-val');
+const setPtF = function (p) { state.ptF = Math.min(24, Math.max(12, p)); if (ptfVal) ptfVal.textContent = state.ptF + ' pt'; };
+document.getElementById('ptf-dn').addEventListener('click', function () { setPtF(state.ptF - 2); });
+document.getElementById('ptf-up').addEventListener('click', function () { setPtF(state.ptF + 2); });
+const covToggle = document.getElementById('covToggle');
+if (covToggle) covToggle.addEventListener('click', function () {
+  const f = document.getElementById('covFields');
+  const open = f.style.display !== 'none';
+  f.style.display = open ? 'none' : '';
+  this.setAttribute('aria-expanded', String(!open));
+  this.textContent = open ? 'Текст обложки. Разверните для редактирования' : 'Текст обложки. Сверните';
+});
+const covHdr = document.getElementById('covHeader');
+if (covHdr) covHdr.addEventListener('input', function () { state.covHeader = covHdr.value; COVER_CACHE.clear(); });
+const covChk = document.getElementById('covNameChk');
+if (covChk) covChk.addEventListener('change', function () { state.covName = covChk.checked; COVER_CACHE.clear(); });
+const covHS = document.getElementById('covHSize'), covNS = document.getElementById('covNSize');
+if (covHS) covHS.addEventListener('input', function () { state.covHSize = +covHS.value || 100; COVER_CACHE.clear(); });
+if (covNS) covNS.addEventListener('input', function () { state.covNSize = +covNS.value || 100; COVER_CACHE.clear(); });
 // --- Лента фонов с миниатюрами + свой фон ---
 const bgstrip = document.getElementById('bgstrip');
 const bgfile = document.getElementById('bgfile');
@@ -2070,6 +2117,9 @@ function setMode(m) {
     if (m === 'manual') { tT.style.display = 'none'; tF.style.display = ''; }
     else { tT.style.display = ''; tF.style.display = 'none'; }
   }
+  const nElm = document.getElementById('name');
+  const nW = nElm && nElm.closest ? nElm.closest('label') : null;
+  if (nW) nW.style.display = (m === 'manual') ? 'none' : '';
   if (m === 'manual') {
     if (lastAiText && !customEl.value.trim()) { customEl.value = lastAiText; state.custom = lastAiText; }
     statusEl.textContent = '';
@@ -2194,15 +2244,17 @@ function b64d(str) {
   while (t.length % 4) t += '=';
   return decodeURIComponent(escape(atob(t)));
 }
-const SHARE_KEYS = ['name', 'from', 'custom', 'customHeader', 'bg', 'hi', 'wi', 'fi', 'vi', 'pt', 'font', 'place', 'align', 'diag', 'mode', 'genMode',
+const SHARE_KEYS = ['name', 'from', 'custom', 'customHeader', 'ptH', 'ptW', 'ptF', 'bg', 'hi', 'wi', 'fi', 'vi', 'pt', 'font', 'place', 'align', 'diag', 'mode', 'genMode',
   'snowN', 'snowV', 'snowA', 'fwN', 'spkN', 'spkS', 'garN', 'garV', 'garCount', 'garShape', 'garCol', 'garSide',
-  'cover', 'coverT', 'coverBg', 'cs', 'cst', 'oFx', 'cfont'];
+  'cover', 'coverT', 'coverBg', 'cs', 'cst', 'oFx', 'cfont', 'covHeader', 'covName', 'covHSize', 'covNSize'];
 
 function packCompactState() {
   try {
     const nm = (state.name || '').trim();
     const fm = (state.from || '').trim();
     if ((state.custom || '').trim() || (state.customHeader || '').trim() || nm.length > 30 || fm.length > 20) return null;
+    if ((state.covHeader || '').trim() || state.covName === false || (state.covHSize || 100) !== 100 || (state.covNSize || 100) !== 100) return null;
+    if (state.ptH !== 18 || state.ptW !== 18 || state.ptF !== 18) return null;
     const b36 = function (n) { return n < 0 ? 'z' : n.toString(36); };
     const FONTS = ['classic', 'script', 'caveat', 'neucha', 'bad', 'modern'];
     const F = [
@@ -2313,6 +2365,13 @@ function applySharedState() {
   if (chEl) chEl.value = state.customHeader || '';
   const pv = document.getElementById('pt-val');
   if (pv) pv.textContent = state.pt + ' pt';
+  const phv = document.getElementById('pth-val'); if (phv) phv.textContent = state.ptH + ' pt';
+  const pfv = document.getElementById('ptf-val'); if (pfv) pfv.textContent = state.ptF + ' pt';
+  const covHdrEl = document.getElementById('covHeader'); if (covHdrEl) covHdrEl.value = state.covHeader || '';
+  const covChkEl = document.getElementById('covNameChk'); if (covChkEl) covChkEl.checked = state.covName !== false;
+  const covHSEl = document.getElementById('covHSize'); if (covHSEl) covHSEl.value = state.covHSize || 100;
+  const covNSEl = document.getElementById('covNSize'); if (covNSEl) covNSEl.value = state.covNSize || 100;
+  COVER_CACHE.clear();
   const syncRow = function (id, val) {
     const el = document.getElementById(id);
     if (el && (el.id.slice(el.id.indexOf('-') + 1) === val) !== el.classList.contains('active')) el.click();
@@ -2346,6 +2405,8 @@ function applySharedState() {
     if (csGrp) csGrp.style.display = '';
     if (ofGrp) ofGrp.style.display = '';
     if (cfGrp) cfGrp.style.display = '';
+    const ctGrp2 = document.getElementById('covTextGrp');
+    if (ctGrp2) ctGrp2.style.display = '';
     buildCoverBg(); buildCoverStyle(); buildCoverFont(); buildOpenFx();
   }
   const setSl = function (id, key, fix) {
