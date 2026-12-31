@@ -1968,12 +1968,22 @@ canvas.addEventListener('pointerdown', function (e) {
 });
 
 function sanitize(s) { return s.replace(/[^\w\u0410-\u044f\u0401\u0451]+/g, '-').replace(/^-+|-+$/g, ''); }
-function saveBlob(blob, filename) {
+function saveBlob(blob, filename, kind) {
+  // Миниаппа Telegram блокирует скачивание по blob-ссылке: уходим в внешний
+  // браузер через openLink — там страница откроется с тем же состоянием и сама скачает файл
+  try {
+    const tg0 = window.Telegram && window.Telegram.WebApp;
+    if (kind && tg0 && typeof tg0.openLink === 'function' && ['web', 'weba'].indexOf(tg0.platform) === -1) {
+      const ls0 = buildShareLinks();
+      if (ls0) { tg0.openLink(ls0.url + '&adl=' + kind); return false; }
+    }
+  } catch (e) {}
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
   a.download = filename;
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
+  return true;
 }
 function fileBase() {
   const n = sanitize(state.name.trim()).slice(0, 30);
@@ -1998,8 +2008,10 @@ document.getElementById('jpg').addEventListener('click', async function () {
   }
   const st = document.getElementById('status');
   c.toBlob(function (b) {
-    if (st) st.textContent = b ? 'Готово: JPEG сохранён.' : 'Не получилось сохранить JPEG.';
-    if (b) saveBlob(b, fileBase() + '.jpg');
+    if (b) {
+      const okJ = saveBlob(b, fileBase() + '.jpg', 'jpg');
+      if (st) st.textContent = okJ ? 'Готово: JPEG сохранён.' : 'Открыл открытку в браузере — там файл скачается автоматически.';
+    } else if (st) st.textContent = 'Не получилось сохранить JPEG.';
   }, 'image/jpeg', 0.92);
 });
 
@@ -2015,8 +2027,8 @@ btnGif.addEventListener('click', async function () {
       statusEl.textContent = 'Собираю анимированный GIF\u2026';
     });
     btnGif.textContent = 'GIF';
-    saveBlob(new Blob([gif], { type: 'image/gif' }), fileBase() + '.gif');
-    statusEl.textContent = 'Готово: анимированный GIF с поздравлением.';
+    const okG = saveBlob(new Blob([gif], { type: 'image/gif' }), fileBase() + '.gif', 'gif');
+    statusEl.textContent = okG ? 'Готово: анимированный GIF с поздравлением.' : 'Открыл открытку в браузере — там GIF соберётся и скачается автоматически.';
   } catch (err) {
     btnGif.textContent = 'GIF';
     statusEl.textContent = 'Не получилось собрать GIF: ' + (err && err.message ? err.message : err);
@@ -2442,6 +2454,22 @@ function applySharedState() {
     if (d.place) state.place = d.place;
     if (d.align) state.align = d.align;
   } catch (e) {}
+  let adl = null;
+  try {
+    const wapp2 = window.Telegram && window.Telegram.WebApp;
+    const sp2 = (wapp2 && wapp2.initDataUnsafe && wapp2.initDataUnsafe.start_param) || '';
+    const hay = sp2 + ' ' + location.hash + ' ' + location.search;
+    adl = (hay.match(/[?&]adl=(jpg|gif|html)/) || [])[1] || null;
+  } catch (e) {}
+  if (adl) {
+    const adlIds = { html: 'cardSite' };
+    const tryDl = function (n) {
+      if (!imagesReady) { if (n < 120) setTimeout(function () { tryDl(n + 1); }, 300); return; }
+      const b = document.getElementById(adlIds[adl] || adl);
+      if (b) { try { b.disabled = false; b.click(); } catch (e) {} }
+    };
+    setTimeout(function () { tryDl(0); }, 900);
+  }
   statusEl.textContent = 'Открытка из ссылки загружена — можно поправить и скачать';
 }
 const sbTg = document.getElementById('shareTg');
@@ -2661,18 +2689,13 @@ applySharedState();
 document.getElementById('cardSite').addEventListener('click', function () {
   try {
     const blob = new Blob([buildExportHtml()], { type: 'text/html;charset=utf-8' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
     const nm = (state.name.trim() || 'otkrytka').replace(/[^\wа-яА-ЯёЁ -]/g, '').trim() || 'otkrytka';
-    a.download = nm + '.html';
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
-    statusEl.textContent = 'Открытка сохранена отдельным файлом — отправьте его получателю';
+    const okC = saveBlob(blob, nm + '.html', 'html');
+    if (okC) statusEl.textContent = 'Открытка сохранена отдельным файлом — отправьте его получателю';
   } catch (e) {
     statusEl.textContent = 'Не удалось собрать открытку: ' + ((e && e.message) || e);
   }
 });
+
 </script></body>
 </html>
