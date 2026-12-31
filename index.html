@@ -1972,8 +1972,13 @@ function saveBlob(blob, filename, kind) {
   // Миниаппа Telegram блокирует скачивание по blob-ссылке: уходим в внешний
   // браузер через openLink — там страница откроется с тем же состоянием и сама скачает файл
   try {
+    const fromAdl = /[?&]adl=(jpg|gif|html)/.test(location.search + location.hash);
     const tg0 = window.Telegram && window.Telegram.WebApp;
-    if (kind && tg0 && typeof tg0.openLink === 'function' && ['web', 'weba'].indexOf(tg0.platform) === -1) {
+    // Перенаправление только из настоящей миниаппы (есть initData) и только
+    // если страница ещё не открыта по ссылке с adl — иначе получаем цикл перезагрузок
+    if (kind && !fromAdl && tg0 && typeof tg0.openLink === 'function'
+        && (tg0.initData || tg0.initDataUnsafe) && typeof tg0.platform === 'string'
+        && ['web', 'weba'].indexOf(tg0.platform) === -1) {
       const ls0 = buildShareLinks();
       if (ls0) { tg0.openLink(ls0.url + '&adl=' + kind); return false; }
     }
