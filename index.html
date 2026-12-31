@@ -2363,28 +2363,28 @@ function unpackCompact(s) {
     return d;
   } catch (e) { return null; }
 }
-function resolveConfigFromPayload(str) {
-  if (typeof str !== 'string' || !str) return null;
-  let d = (str[0] === 'k') ? unpackCompact(str) : null;
-  if (!d) { try { d = JSON.parse(b64d(str)); } catch (e) {} }
-  return (d && typeof d === 'object') ? d : null;
+function applySharedState() {
+  if (document.getElementById('exBar')) return;
+  let m = null;
+  try {
+    const wapp = window.Telegram && window.Telegram.WebApp;
+    const sp = (wapp && wapp.initDataUnsafe && wapp.initDataUnsafe.start_param) ||
+      decodeURIComponent((location.search.match(/[?&]tgWebAppStartParam=([^&]+)/) || [])[1] || '');
+    if (sp) m = String(sp).match(/[?&](?:v|s|t)=([A-Za-z0-9.\-_]+)/) ||
+      (!/^\d{12,}$/.test(sp) && /^[A-Za-z0-9_-]{4,64}$/.test(sp) ? ['@', sp] : null);
+  } catch (e) {}
+  if (!m) m = location.hash.match(/#(?:s|v|t)=([A-Za-z0-9.\-_]+)/) || location.search.match(/[?&](?:s|v|t)=([A-Za-z0-9.\-_]+)/);
+  if (!m) return;
+  const tk = String(m[1] || '');
+  let d = (tk && tk[0] === 'k') ? unpackCompact(tk) : null;
+  if (!d) { try { d = JSON.parse(b64d(tk)); } catch (e) {} }
+  if (d && typeof d === 'object') { applyStateData(d); return; }
+  // короткий токен сервера бота: ?t=... (метки времени из кэш-бастера пропускаем)
+  if (/^\d{12,}$/.test(tk) || !/^[A-Za-z0-9_-]{4,64}$/.test(tk)) return;
+  fetchShortState(tk);
 }
-function normalizeServerCard(raw) {
-  let d = raw;
-  if (typeof d === 'string') { try { d = JSON.parse(d); } catch (e) { return null; } }
-  if (!d || typeof d !== 'object') return null;
-  if (d.card !== undefined) return normalizeServerCard(d.card);
-  const nest = ['data', 'config', 'state', 'pick', 'payload'];
-  for (let i = 0; i < nest.length; i++) if (d[nest[i]]) { const r = normalizeServerCard(d[nest[i]]); if (r) return r; }
-  const vm = (typeof d.url === 'string' && d.url.match(/(?:[?&]v=|#(?:s|v)=)([A-Za-z0-9.\-_]+)/)) ||
-    (typeof d.v === 'string' && /^[A-Za-z0-9.\-_]+$/.test(d.v) ? [null, d.v] : null);
-  if (vm) return resolveConfigFromPayload(vm[1]);
-  for (const k in d) if (SHARE_KEYS.indexOf(k) !== -1 || k === 'effects') return d;
-  return null;
-}
-function applyConfigData(d) {
-  if (!d || typeof d !== 'object') return;
-SHARE_KEYS.forEach(function (k) {
+function applyStateData(d) {
+  SHARE_KEYS.forEach(function (k) {
     if (!(k in d)) return;
     if (k === 'genMode' && !document.getElementById('md-' + d[k])) return;
     state[k] = d[k];
@@ -2483,59 +2483,34 @@ SHARE_KEYS.forEach(function (k) {
   }
   statusEl.textContent = 'Открытка из ссылки загружена — можно поправить и скачать';
 }
-
-function loadCardByToken(tok) {
-  if (typeof SHARE_API !== 'string' || !SHARE_API || SHARE_API.indexOf('vash-proekt') !== -1) return;
-  if (statusEl) statusEl.textContent = 'Загружаю открытку по короткой ссылке…';
-  const bases = [
-    SHARE_API + '?t=' + encodeURIComponent(tok),
-    SHARE_API + '?token=' + encodeURIComponent(tok),
-    SHARE_API + '?get=' + encodeURIComponent(tok)
-  ];
-  let i = 0;
-  const attempt = function () {
-    if (i >= bases.length) {
-      if (statusEl) statusEl.textContent = 'Не удалось загрузить открытку по короткой ссылке: сервер не отдал конфиг по токену.';
-      return;
-    }
-    const u = bases[i++];
-    fetch(u).then(function (r) {
-      if (!r.ok) throw new Error('HTTP ' + r.status);
-      // Сервер может ответить редиректом на полную ссылку с ?v= — берём конфиг оттуда
-      const vm = ((r && r.url) || '').match(/(?:[?&]v=|#(?:s|v)=)([A-Za-z0-9.\-_]+)/);
-      if (vm) return { __fromUrl: vm[1] };
-      return r.text().then(function (txt) {
-        let raw = null;
-        try { raw = JSON.parse(txt); } catch (e) { raw = txt; }
-        return { __raw: raw };
-      });
-    }).then(function (res) {
-      let d = res.__fromUrl ? resolveConfigFromPayload(res.__fromUrl) : normalizeServerCard(res.__raw);
-      if (d) { applyConfigData(d); try { applyViewChrome(); } catch (e) {} }
-      else attempt();
-    }).catch(function () { attempt(); });
-  };
-  attempt();
-}
-
-function applySharedState() {
-  if (document.getElementById('exBar')) return;
-  let m = null;
-  try {
-    const wapp = window.Telegram && window.Telegram.WebApp;
-    const sp = (wapp && wapp.initDataUnsafe && wapp.initDataUnsafe.start_param) ||
-      decodeURIComponent((location.search.match(/[?&]tgWebAppStartParam=([^&]+)/) || [])[1] || '');
-    if (sp) m = String(sp).match(/[?&]v=([A-Za-z0-9.\-_]+)/);
-  } catch (e) {}
-  if (!m) m = location.hash.match(/#(?:s|v)=([A-Za-z0-9.\-_]+)/) || location.search.match(/[?&](?:s|v)=([A-Za-z0-9.\-_]+)/);
-  if (m) {
-    const d0 = resolveConfigFromPayload(m[1]);
-    if (d0) applyConfigData(d0);
-    return;
-  }
-  // Короткая ссылка бота: ?t=<токен> — конфиг открытки получаем с сервера
-  const tok = (location.search.match(/[?&]t=([A-Za-z0-9.\-_]+)/) || [])[1] || null;
-  if (tok) loadCardByToken(tok);
+function fetchShortState(tk) {
+  let base = '';
+  try { base = String(SHARE_API || '').split('/share/')[0]; } catch (e) {}
+  if (!base || base.indexOf('http') !== 0) return;
+  const st = (typeof statusEl !== 'undefined' && statusEl) ? statusEl : null;
+  if (st) st.textContent = 'Загружаю открытку по короткой ссылке...';
+  fetch(base + '/card/' + encodeURIComponent(tk), { method: 'GET' })
+    .then(function (r) { return r.json().catch(function () { return null; }); })
+    .then(function (j) {
+      if (!j || typeof j !== 'object') { if (st) st.textContent = 'Сервер бота ответил неуспешно — проверьте, что bot.py запущен'; return; }
+      if (j.ok === false) { if (st) st.textContent = 'Открытка по ссылке не найдена: бот хранит открытки в памяти и теряет их при перезапуске'; return; }
+      let d = null;
+      if (typeof j.v === 'string' && j.v) {
+        d = (j.v[0] === 'k') ? unpackCompact(j.v) : null;
+        if (!d) { try { d = JSON.parse(b64d(j.v)); } catch (e) {} }
+      } else if (j.card && typeof j.card === 'object') {
+        d = j.card;
+      } else if (typeof j.card === 'string' && j.card) {
+        try { d = JSON.parse(j.card); } catch (e) {}
+      }
+      if (d && typeof d === 'object') {
+        applyStateData(d);
+        if (st) st.textContent = 'Открытка из ссылки загружена — можно поправить и скачать';
+      } else if (st) st.textContent = 'Не удалось разобрать открытку по ссылке';
+    })
+    .catch(function () {
+      if (st) st.textContent = 'Не удалось связаться с сервером бота — проверьте, что bot.py запущен';
+    });
 }
 const sbTg = document.getElementById('shareTg');
 function buildShareLinks() {
@@ -2711,15 +2686,11 @@ applySharedState();
     const wapp = window.Telegram && window.Telegram.WebApp;
     const sp0 = (wapp && wapp.initDataUnsafe && wapp.initDataUnsafe.start_param) ||
       decodeURIComponent((location.search.match(/[?&]tgWebAppStartParam=([^&]+)/) || [])[1] || '');
-    spView = /[?&]v=/.test(sp0 || '');
+    spView = /[?&]v=/.test(sp0 || '') || (!!sp0 && /^[A-Za-z0-9_-]{4,64}$/.test(sp0) && !/^\d{12,}$/.test(sp0));
   } catch (e) {}
-  const isView = spView || /[?&]v=/.test(location.search) || /#v=/.test(location.hash);
+  const tTok = (location.search.match(/[?&]t=([A-Za-z0-9.\-_]+)/) || [])[1] || '';
+  const isView = spView || /[?&]v=/.test(location.search) || /#v=/.test(location.hash) || (!!tTok && !/^\d{12,}$/.test(tTok));
   if (!isView) return;
-  applyViewChrome();
-})();
-function applyViewChrome() {
-  if (window.__viewChromeDone) return;
-  window.__viewChromeDone = true;
   const css = document.createElement('style');
   css.textContent = 'body{background:#1a140f!important;margin:0!important;min-height:100vh!important;display:flex!important;align-items:center!important;justify-content:center!important;flex-direction:column!important;gap:10px!important}' +
     '.panel,.strip-host,.status,.bgstrip,.optgrp,.cardwrap-note,h1,.sub,#gen{display:none!important}' +
@@ -2755,7 +2726,7 @@ function applyViewChrome() {
   cr.addEventListener('mouseleave', function () { cr.style.background = '#f7c948'; });
   bar.appendChild(cr);
   document.body.appendChild(bar);
-}
+})();
 document.getElementById('cardSite').addEventListener('click', function () {
   try {
     const blob = new Blob([buildExportHtml()], { type: 'text/html;charset=utf-8' });
